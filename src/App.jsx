@@ -10,6 +10,8 @@ import StudentPage from './StudentPage'
 import EventPage from './EventPage'
 import UpdatePassword from './UpdatePassword'
 import AttendancePage from './AttendancePage'
+import AssignmentsPage from './AssignmentsPage'
+import AssignmentKiosk from './AssignmentKiosk'
 import ReportsPage from './ReportsPage'
 import AppLayout from './AppLayout'
 
@@ -21,6 +23,7 @@ export default function App() {
   const [homeTab, setHomeTab] = useState('overview')
   const [selectedStudentId, setSelectedStudentId] = useState(null)
   const [selectedEvent, setSelectedEvent] = useState(null)
+  const [selectedAssignment, setSelectedAssignment] = useState(null)
   const [navCounts, setNavCounts] = useState({ students: 0, groups: 0, pendingTeachers: 0 })
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(() =>
     typeof window !== 'undefined' ? window.location.hash.includes('type=recovery') : false
@@ -213,6 +216,17 @@ export default function App() {
     )
   }
 
+  // Assignment Submission Kiosk: standalone full-screen mode for recording assignment submissions
+  if (screen === 'assignment-kiosk' && selectedAssignment) {
+    return (
+      <AssignmentKiosk
+        assignment={selectedAssignment}
+        profile={profile}
+        onExit={() => setScreen('assignments')}
+      />
+    )
+  }
+
   // Navigation router function
   const handleNavigate = (targetScreen, targetTab = 'overview') => {
     setScreen(targetScreen)
@@ -242,6 +256,18 @@ export default function App() {
           onOpenKiosk={(evt) => {
             setSelectedEvent(evt)
             setScreen('kiosk')
+          }}
+        />
+      )}
+
+      {/* Assignments & Submission Kiosk Workspace (Principals & Teachers) */}
+      {screen === 'assignments' && (
+        <AssignmentsPage
+          profile={profile}
+          onBack={() => handleNavigate('home', 'overview')}
+          onOpenKiosk={(assignment) => {
+            setSelectedAssignment(assignment)
+            setScreen('assignment-kiosk')
           }}
         />
       )}

@@ -13,6 +13,7 @@ import {
   LayersIcon,
   SettingsIcon,
   HelpCircleIcon,
+  BookOpenIcon,
 } from './Icons'
 
 function getInitials(name) {
@@ -54,6 +55,7 @@ export default function AppLayout({
   // Active check helpers
   const isDashboardActive = currentScreen === 'home' && currentTab === 'overview'
   const isAttendanceActive = currentScreen === 'attendance' || currentScreen === 'event'
+  const isAssignmentsActive = currentScreen === 'assignments'
   const isAssignedGroupActive = currentScreen === 'home' && currentTab === 'assigned-group'
   const isStudentsActive =
     (currentScreen === 'home' && currentTab === 'students') || currentScreen === 'student'
@@ -105,6 +107,20 @@ export default function AppLayout({
               >
                 <CalendarIcon className="h-4 w-4 text-inherit" />
                 <span>Attendance</span>
+              </button>
+
+              {/* Assignments */}
+              <button
+                type="button"
+                onClick={() => handleNav('assignments')}
+                className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  isAssignmentsActive
+                    ? 'bg-brand/10 text-brand'
+                    : 'text-ink/70 hover:bg-mist hover:text-ink'
+                }`}
+              >
+                <BookOpenIcon className="h-4 w-4 text-inherit" />
+                <span>Assignments</span>
               </button>
 
               {/* Assigned Group (Between Attendance and Students for Teachers) */}
@@ -384,6 +400,17 @@ export default function AppLayout({
                 >
                   <CalendarIcon className="h-4 w-4" />
                   <span>Attendance</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav('assignments')}
+                  className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                    isAssignmentsActive ? 'bg-brand/10 text-brand' : 'hover:bg-mist text-ink/75'
+                  }`}
+                >
+                  <BookOpenIcon className="h-4 w-4" />
+                  <span>Assignments</span>
                 </button>
 
                 {/* Assigned Group (Between Attendance and Students for Teachers) */}
