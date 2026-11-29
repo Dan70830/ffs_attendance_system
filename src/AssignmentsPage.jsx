@@ -60,6 +60,10 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
+  // Score editing state: submissionId -> string draft
+  const [scoreDrafts, setScoreDrafts] = useState({})
+  const [savingScoreId, setSavingScoreId] = useState(null)
+
   const isPrincipal = profile?.role === 'principal'
 
   async function loadAssignmentsAndStudents() {
@@ -67,7 +71,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
     const [assignRes, studentsRes] = await Promise.all([
       supabase
         .from('assignments')
-        .select('id, title, description, due_date, status, created_by, created_at, creator:created_by(full_name), assignment_submissions(id, student_id)')
+        .select('id, title, description, due_date, status, created_by, created_at, creator:created_by(full_name), assignment_submissions(id, student_id, score)')
         .order('created_at', { ascending: false }),
       supabase
         .from('students')
@@ -91,7 +95,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
     Promise.all([
       supabase
         .from('assignments')
-        .select('id, title, description, due_date, status, created_by, created_at, creator:created_by(full_name), assignment_submissions(id, student_id)')
+        .select('id, title, description, due_date, status, created_by, created_at, creator:created_by(full_name), assignment_submissions(id, student_id, score)')
         .order('created_at', { ascending: false }),
       supabase
         .from('students')
@@ -120,12 +124,13 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
     let mounted = true
     supabase
       .from('assignment_submissions')
-      .select('id, submitted_at, student_id, recorded_by, recorder:recorded_by(full_name), students(id, full_name, matric_no, phone, detail, student_groups(id, name, color))')
+      .select('id, submitted_at, score, student_id, recorded_by, recorder:recorded_by(full_name), students(id, full_name, matric_no, phone, detail, student_groups(id, name, color))')
       .eq('assignment_id', selectedId)
       .order('submitted_at', { ascending: false })
       .then(({ data }) => {
         if (!mounted) return
         setSubmissions(data || [])
+        setScoreDrafts({})
         setLoadingSubs(false)
       })
 
@@ -218,6 +223,52 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
     if (!error && data && data.length > 0) {
       setSubmissions((prev) => prev.filter((s) => s.id !== submissionId))
       loadAssignmentsAndStudents()
+    }
+  }
+
+  async function handleSaveScore(sub, rawValue) {
+    const trimmed = String(rawValue ?? '').trim()
+    let parsedScore = null
+
+    if (trimmed !== '') {
+      const num = Number(trimmed)
+      if (Number.isNaN(num) || num < 0 || num > 10) {
+        alert('Score must be between 0 and 10.')
+        setScoreDrafts((prev) => ({
+          ...prev,
+          [sub.id]: sub.score !== null && sub.score !== undefined ? String(sub.score) : '',
+        }))
+        return
+      }
+      parsedScore = Math.round(num * 10) / 10
+    }
+
+    if (parsedScore === sub.score || (parsedScore === null && sub.score == null)) {
+      return
+    }
+
+    setSavingScoreId(sub.id)
+    const { data, error } = await supabase
+      .from('assignment_submissions')
+      .update({ score: parsedScore })
+      .eq('id', sub.id)
+      .select('id, score')
+
+    setSavingScoreId(null)
+
+    if (error) {
+      alert('Could not save score: ' + error.message)
+    } else if (!data || data.length === 0) {
+      alert('Score was not saved in the database. Please ensure migration 12_assignment_scores.sql has been run.')
+    } else {
+      setSubmissions((prev) =>
+        prev.map((item) => (item.id === sub.id ? { ...item, score: parsedScore } : item))
+      )
+      setScoreDrafts((prev) => {
+        const next = { ...prev }
+        delete next[sub.id]
+        return next
+      })
     }
   }
 
@@ -345,24 +396,43 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
               </div>
             </div>
 
-            {/* Progress summary */}
-            <div className="rounded-xl border border-line bg-mist/30 p-4 space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-ink/70">Submission Progress</span>
-                <span className="text-brand">
-                  {submissions.length} of {students.length} students submitted (
-                  {students.length > 0 ? Math.round((submissions.length / students.length) * 100) : 0}%)
-                </span>
-              </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white border border-line/60">
-                <div
-                  className="h-full rounded-full bg-brand transition-all"
-                  style={{
-                    width: `${students.length > 0 ? Math.round((submissions.length / students.length) * 100) : 0}%`,
-                  }}
-                />
-              </div>
-            </div>
+            {/* Progress & Average Score summary */}
+            {(() => {
+              const gradedSubs = submissions.filter((s) => s.score !== null && s.score !== undefined)
+              const avgScore =
+                gradedSubs.length > 0
+                  ? (
+                      gradedSubs.reduce((sum, s) => sum + Number(s.score), 0) / gradedSubs.length
+                    ).toFixed(1)
+                  : null
+
+              return (
+                <div className="rounded-xl border border-line bg-mist/30 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span className="text-ink/70">Submission Progress</span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {avgScore !== null && (
+                        <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-brand">
+                          Avg Score: {avgScore} / 10 ({gradedSubs.length} graded)
+                        </span>
+                      )}
+                      <span className="text-brand">
+                        {submissions.length} of {students.length} students submitted (
+                        {students.length > 0 ? Math.round((submissions.length / students.length) * 100) : 0}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white border border-line/60">
+                    <div
+                      className="h-full rounded-full bg-brand transition-all"
+                      style={{
+                        width: `${students.length > 0 ? Math.round((submissions.length / students.length) * 100) : 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )
+            })()}
           </section>
 
           {/* Submissions & Not Submitted List */}
@@ -420,8 +490,15 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
                 <div className="divide-y divide-line rounded-xl border border-line overflow-hidden">
                   {filteredSubmissions.map((sub) => {
                     const st = sub.students
+                    const currentDraft =
+                      scoreDrafts[sub.id] !== undefined
+                        ? scoreDrafts[sub.id]
+                        : sub.score !== null && sub.score !== undefined
+                        ? String(sub.score)
+                        : ''
+
                     return (
-                      <div key={sub.id} className="flex items-center justify-between gap-3 p-3.5 bg-white">
+                      <div key={sub.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-white">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="font-bold text-ink text-sm truncate">
@@ -435,7 +512,35 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {/* Score out of 10 input */}
+                          <div className="inline-flex items-center gap-1 rounded-lg border border-line bg-mist/30 px-2 py-1">
+                            <span className="text-[11px] font-bold text-ink/55">Score:</span>
+                            <input
+                              type="number"
+                              min="0"
+                              max="10"
+                              step="0.5"
+                              placeholder="—"
+                              disabled={savingScoreId === sub.id}
+                              value={currentDraft}
+                              onChange={(e) =>
+                                setScoreDrafts((prev) => ({
+                                  ...prev,
+                                  [sub.id]: e.target.value,
+                                }))
+                              }
+                              onBlur={(e) => handleSaveScore(sub, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.currentTarget.blur()
+                                }
+                              }}
+                              className="w-12 rounded bg-white border border-line px-1.5 py-0.5 text-center text-xs font-black text-ink focus:border-brand focus:outline-hidden"
+                            />
+                            <span className="text-[11px] font-bold text-ink/55">/ 10</span>
+                          </div>
+
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                             <CheckCircleIcon className="h-3.5 w-3.5" />
                             Submitted

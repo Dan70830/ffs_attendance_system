@@ -200,6 +200,20 @@ export default function AppLayout({
                 )}
               </button>
 
+              {/* Reports (Principals & Teachers) */}
+              <button
+                type="button"
+                onClick={() => handleNav('reports')}
+                className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  isReportsActive
+                    ? 'bg-brand/10 text-brand'
+                    : 'text-ink/70 hover:bg-mist hover:text-ink'
+                }`}
+              >
+                <BarChartIcon className="h-4 w-4 text-inherit" />
+                <span>Reports</span>
+              </button>
+
               {/* Principal-only routes */}
               {isPrincipal && (
                 <>
@@ -221,19 +235,6 @@ export default function AppLayout({
                         {counts.pendingTeachers}
                       </span>
                     )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleNav('reports')}
-                    className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
-                      isReportsActive
-                        ? 'bg-brand/10 text-brand'
-                        : 'text-ink/70 hover:bg-mist hover:text-ink'
-                    }`}
-                  >
-                    <BarChartIcon className="h-4 w-4 text-inherit" />
-                    <span>Reports</span>
                   </button>
                 </>
               )}
@@ -470,6 +471,17 @@ export default function AppLayout({
                   )}
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => handleNav('reports')}
+                  className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                    isReportsActive ? 'bg-brand/10 text-brand' : 'hover:bg-mist text-ink/75'
+                  }`}
+                >
+                  <BarChartIcon className="h-4 w-4" />
+                  <span>Reports &amp; Analytics</span>
+                </button>
+
                 {isPrincipal && (
                   <>
                     <button
@@ -488,17 +500,6 @@ export default function AppLayout({
                           {counts.pendingTeachers}
                         </span>
                       )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleNav('reports')}
-                      className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
-                        isReportsActive ? 'bg-brand/10 text-brand' : 'hover:bg-mist text-ink/75'
-                      }`}
-                    >
-                      <BarChartIcon className="h-4 w-4" />
-                      <span>Reports & Analytics</span>
                     </button>
                   </>
                 )}

@@ -12,10 +12,11 @@ import GroupBadge from './GroupBadge'
 export default function AssignmentKiosk({ assignment, profile, onExit }) {
   const [currentAssignment, setCurrentAssignment] = useState(assignment)
   const [students, setStudents] = useState([])
-  const [submittedIds, setSubmittedIds] = useState(new Set())
+  const [submissionsByStudent, setSubmissionsByStudent] = useState(new Map()) // studentId -> { id, score }
   const [q, setQ] = useState('')
   const [recording, setRecording] = useState(false)
-  const [notice, setNotice] = useState(null) // { type: 'ok' | 'dup' | 'err', studentName: string, text: string }
+  const [savingScore, setSavingScore] = useState(false)
+  const [notice, setNotice] = useState(null) // { type: 'ok' | 'dup' | 'err', submissionId?, studentId?, studentName, score?, text }
   const inputRef = useRef(null)
 
   const isOpen = currentAssignment?.status === 'open'
@@ -32,13 +33,17 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
           .order('full_name'),
         supabase
           .from('assignment_submissions')
-          .select('student_id')
+          .select('id, student_id, score')
           .eq('assignment_id', assignment.id),
       ])
 
       if (!mounted) return
       setStudents(studentsRes.data || [])
-      setSubmittedIds(new Set((subsRes.data || []).map((r) => r.student_id)))
+      const map = new Map()
+      for (const row of subsRes.data || []) {
+        map.set(row.student_id, { id: row.id, score: row.score })
+      }
+      setSubmissionsByStudent(map)
     }
     if (assignment?.id) {
       load()
@@ -69,15 +74,16 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
     }
   }, [assignment?.id])
 
-  // Auto-dismiss confirmation screen after 1.8s and refocus search input
+  // Auto-dismiss confirmation screen after 2.5s (unless saving score) and refocus search input
   useEffect(() => {
-    if (!notice) return
+    if (!notice || savingScore) return
+    const delay = notice.scoreSaved ? 900 : 2500
     const timer = setTimeout(() => {
       setNotice(null)
       inputRef.current?.focus()
-    }, 1800)
+    }, delay)
     return () => clearTimeout(timer)
-  }, [notice])
+  }, [notice, savingScore])
 
   // Search filter (matches name or matric number)
   const term = q.trim().toLowerCase()
@@ -101,10 +107,14 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
     if (recording || !student) return
 
     // Client-side duplicate check
-    if (submittedIds.has(student.id)) {
+    const existing = submissionsByStudent.get(student.id)
+    if (existing) {
       setNotice({
         type: 'dup',
+        submissionId: existing.id,
+        studentId: student.id,
         studentName: student.full_name,
+        score: existing.score,
         text: `${student.full_name} has already submitted ${currentAssignment.title}.`,
       })
       setQ('')
@@ -131,29 +141,40 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
       return
     }
 
-    const { error } = await supabase.from('assignment_submissions').insert({
-      assignment_id: currentAssignment.id,
-      student_id: student.id,
-      recorded_by: profile?.id || null,
-    })
+    const { data: inserted, error } = await supabase
+      .from('assignment_submissions')
+      .insert({
+        assignment_id: currentAssignment.id,
+        student_id: student.id,
+        recorded_by: profile?.id || null,
+      })
+      .select('id, score')
+      .single()
 
     setRecording(false)
     setQ('')
 
-    if (!error) {
-      setSubmittedIds((prev) => new Set(prev).add(student.id))
+    if (!error && inserted) {
+      setSubmissionsByStudent((prev) => {
+        const next = new Map(prev)
+        next.set(student.id, { id: inserted.id, score: inserted.score })
+        return next
+      })
       setNotice({
         type: 'ok',
+        submissionId: inserted.id,
+        studentId: student.id,
         studentName: student.full_name,
+        score: null,
         text: `${student.full_name} — ${currentAssignment.title}`,
       })
     } else if (
-      error.code === '23505' ||
-      error.message?.toLowerCase().includes('duplicate')
+      error?.code === '23505' ||
+      error?.message?.toLowerCase().includes('duplicate')
     ) {
-      setSubmittedIds((prev) => new Set(prev).add(student.id))
       setNotice({
         type: 'dup',
+        studentId: student.id,
         studentName: student.full_name,
         text: `${student.full_name} has already submitted ${currentAssignment.title}.`,
       })
@@ -161,8 +182,31 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
       setNotice({
         type: 'err',
         studentName: student.full_name,
-        text: error.message || 'Could not record submission. Please try again.',
+        text: error?.message || 'Could not record submission. Please try again.',
       })
+    }
+  }
+
+  async function handleQuickScore(scoreValue) {
+    if (!notice?.submissionId || savingScore) return
+    setSavingScore(true)
+    const { error } = await supabase
+      .from('assignment_submissions')
+      .update({ score: scoreValue })
+      .eq('id', notice.submissionId)
+
+    setSavingScore(false)
+    if (!error) {
+      setSubmissionsByStudent((prev) => {
+        const next = new Map(prev)
+        if (notice.studentId) {
+          next.set(notice.studentId, { id: notice.submissionId, score: scoreValue })
+        }
+        return next
+      })
+      setNotice((prev) =>
+        prev ? { ...prev, score: scoreValue, scoreSaved: true } : null
+      )
     }
   }
 
@@ -195,7 +239,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
           <div className="rounded-xl bg-brand/10 px-3 py-1.5 text-right shrink-0">
             <p className="text-[10px] font-bold uppercase tracking-wide text-brand/70">Recorded</p>
             <p className="text-sm font-black text-brand leading-tight">
-              {submittedIds.size} <span className="text-xs font-semibold text-brand/70">/ {students.length}</span>
+              {submissionsByStudent.size} <span className="text-xs font-semibold text-brand/70">/ {students.length}</span>
             </p>
           </div>
         </div>
@@ -264,6 +308,43 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
             </h2>
 
             <p className="text-sm sm:text-base font-bold text-ink/80">{notice.text}</p>
+
+            {/* Optional Quick-Tap Score (0-10) */}
+            {(notice.type === 'ok' || notice.type === 'dup') && notice.submissionId && (
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="mx-auto max-w-md rounded-2xl border border-line bg-mist/40 p-3.5 space-y-2"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-wide text-ink/55">
+                  {notice.scoreSaved
+                    ? `Score saved: ${notice.score} / 10`
+                    : notice.score !== null && notice.score !== undefined
+                    ? `Current score: ${notice.score} / 10 (tap to update)`
+                    : 'Optional: Tap score out of 10'}
+                </p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+                    const isSelected = Number(notice.score) === num
+                    return (
+                      <button
+                        key={num}
+                        type="button"
+                        disabled={savingScore}
+                        onClick={() => handleQuickScore(num)}
+                        className={`h-8 w-8 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-brand text-white shadow-xs scale-105'
+                            : 'bg-white border border-line text-ink hover:border-brand hover:text-brand'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
             <p className="text-xs text-ink/45">Tap anywhere or wait a moment for the next student…</p>
           </div>
         ) : (
@@ -319,7 +400,8 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
             ) : (
               <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
                 {matches.map((s) => {
-                  const alreadySubmitted = submittedIds.has(s.id)
+                  const sub = submissionsByStudent.get(s.id)
+                  const alreadySubmitted = Boolean(sub)
                   return (
                     <button
                       key={s.id}
@@ -346,10 +428,17 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                       </div>
 
                       {alreadySubmitted ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 shrink-0">
-                          <CheckIcon className="h-3.5 w-3.5" />
-                          Submitted
-                        </span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {sub.score !== null && sub.score !== undefined && (
+                            <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-black text-brand">
+                              {sub.score}/10
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                            <CheckIcon className="h-3.5 w-3.5" />
+                            Submitted
+                          </span>
+                        </div>
                       ) : (
                         <span className="inline-flex items-center rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-2xs shrink-0">
                           Record →

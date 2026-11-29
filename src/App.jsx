@@ -272,8 +272,8 @@ export default function App() {
         />
       )}
 
-      {/* Analytical Reports Workspace (Principal-only) */}
-      {(screen === 'reports' || screen === 'dashboard') && profile.role === 'principal' && (
+      {/* Analytical Reports Workspace (Principals & Teachers) */}
+      {(screen === 'reports' || screen === 'dashboard') && (
         <ReportsPage
           onBack={() => handleNavigate('home', 'overview')}
           onSelectStudent={(studentId) => {
