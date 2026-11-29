@@ -9,6 +9,7 @@ import {
   EyeOffIcon,
   SearchIcon,
   SignOutIcon,
+  UserPlusIcon,
 } from './Icons'
 
 function formatKioskDate(dateStr) {
@@ -48,6 +49,16 @@ export default function Kiosk({ event, profile, email, onExit }) {
   const [pwError, setPwError] = useState('')
   const [pwBusy, setPwBusy] = useState(false)
   const [marking, setMarking] = useState(false)
+
+  // Register new student from kiosk (without auto-marking attendance)
+  const [showRegister, setShowRegister] = useState(false)
+  const [regName, setRegName] = useState('')
+  const [regPhone, setRegPhone] = useState('')
+  const [regMatric, setRegMatric] = useState('')
+  const [regDetail, setRegDetail] = useState('')
+  const [regError, setRegError] = useState('')
+  const [regSaving, setRegSaving] = useState(false)
+  const [regSuccessMsg, setRegSuccessMsg] = useState('')
 
   const isRoomOpen = currentEvent?.status === 'open'
   const dateLabel = formatKioskDate(currentEvent?.event_date)
@@ -188,6 +199,73 @@ export default function Kiosk({ event, profile, email, onExit }) {
       setPwError('Wrong password.')
     } else {
       onExit()
+    }
+  }
+
+  function openRegisterModal() {
+    setRegName(q.trim())
+    setRegPhone('')
+    setRegMatric('')
+    setRegDetail('')
+    setRegError('')
+    setShowRegister(true)
+  }
+
+  async function handleRegisterStudent(e) {
+    e.preventDefault()
+    setRegError('')
+    const cleanName = regName.trim()
+    const cleanPhone = regPhone.trim() || null
+    const cleanMatric = regMatric.trim() || null
+    const cleanDetail = regDetail.trim() || null
+
+    if (!cleanName) {
+      setRegError('Full name is required.')
+      return
+    }
+
+    setRegSaving(true)
+
+    if (cleanMatric) {
+      const { data: existing } = await supabase
+        .from('students')
+        .select('id')
+        .ilike('matric_no', cleanMatric)
+      if (existing && existing.length > 0) {
+        setRegError('A student with that matric number already exists.')
+        setRegSaving(false)
+        return
+      }
+    }
+
+    const { data: created, error } = await supabase
+      .from('students')
+      .insert({
+        full_name: cleanName,
+        phone: cleanPhone,
+        matric_no: cleanMatric,
+        detail: cleanDetail,
+        active: true,
+      })
+      .select('id, full_name, detail, matric_no')
+      .single()
+
+    setRegSaving(false)
+
+    if (error) {
+      if (error.code === '23505' || error.message?.toLowerCase().includes('matric')) {
+        setRegError('A student with that matric number already exists.')
+      } else {
+        setRegError(error.message || 'Could not register student. Please ask your teacher.')
+      }
+    } else if (created) {
+      setStudents((prev) =>
+        [...prev, created].sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''))
+      )
+      setShowRegister(false)
+      setQ(created.full_name)
+      setRegSuccessMsg(`Profile created for ${created.full_name}! Now tap your name below to mark your attendance.`)
+      setTimeout(() => setRegSuccessMsg(''), 6000)
     }
   }
 
@@ -348,12 +426,30 @@ export default function Kiosk({ event, profile, email, onExit }) {
           )}
         </div>
 
+        {/* Newly Registered Student Prompt */}
+        {regSuccessMsg && (
+          <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 flex items-center gap-2.5">
+            <CheckCircleIcon className="h-5 w-5 shrink-0 text-emerald-600" />
+            <span>{regSuccessMsg}</span>
+          </div>
+        )}
+
         {/* Matching Student Results */}
         {term.length >= 2 && matches.length > 0 && (
           <div className="mt-6 sm:mt-8">
-            <p className="text-sm font-bold text-ink/70 sm:text-base">
-              Tap your name to check in
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold text-ink/70 sm:text-base">
+                Tap your name to check in
+              </p>
+              <button
+                type="button"
+                onClick={openRegisterModal}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand hover:underline cursor-pointer"
+              >
+                <UserPlusIcon className="h-4 w-4" />
+                <span>Not in the list? Register here</span>
+              </button>
+            </div>
             <ul className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {matches.map((s) => (
                 <li key={s.id}>
@@ -390,13 +486,23 @@ export default function Kiosk({ event, profile, email, onExit }) {
 
         {/* Empty state when query is >= 2 letters but no matches */}
         {term.length >= 2 && matches.length === 0 && (
-          <div className="mt-8 rounded-xl border border-line bg-white p-6 text-center shadow-2xs sm:p-8">
-            <p className="text-base font-bold text-ink sm:text-lg">
-              No student found matching &ldquo;{q}&rdquo;
-            </p>
-            <p className="mt-1 text-sm text-ink/60">
-              Please check the spelling or ask your teacher to add you.
-            </p>
+          <div className="mt-8 rounded-xl border border-line bg-white p-6 text-center shadow-2xs sm:p-8 space-y-4">
+            <div>
+              <p className="text-base font-bold text-ink sm:text-lg">
+                No student found matching &ldquo;{q}&rdquo;
+              </p>
+              <p className="mt-1 text-sm text-ink/60">
+                Check the spelling, or register as a new student to mark your attendance.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openRegisterModal}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-extrabold text-white shadow-xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
+            >
+              <UserPlusIcon className="h-4 w-4" />
+              <span>Register New Student</span>
+            </button>
           </div>
         )}
       </main>
@@ -526,6 +632,118 @@ export default function Kiosk({ event, profile, email, onExit }) {
                   setPwError('')
                 }}
                 className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-bold text-ink hover:bg-mist transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Register New Student Modal (creates student only; does NOT auto-mark attendance) */}
+      {showRegister && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-xs"
+          onClick={() => !regSaving && setShowRegister(false)}
+        >
+          <form
+            onSubmit={handleRegisterStudent}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-7 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <div className="flex items-center gap-2 text-brand">
+                <UserPlusIcon className="h-5 w-5" />
+                <h2 className="text-lg font-black text-ink">Register New Student</h2>
+              </div>
+              <button
+                type="button"
+                disabled={regSaving}
+                onClick={() => setShowRegister(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-mist text-ink/60 hover:text-ink cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-ink/65">
+              Create your student profile below, then tap your name on the kiosk screen to mark your attendance.
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-ink/80" htmlFor="kiosk-reg-name">
+                  Full Name *
+                </label>
+                <input
+                  id="kiosk-reg-name"
+                  required
+                  autoFocus
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  placeholder="e.g. Samuel Ade"
+                  className="mt-1 w-full rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium focus:border-brand focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink/80" htmlFor="kiosk-reg-phone">
+                  Phone / WhatsApp Number <span className="font-normal text-ink/50">(optional)</span>
+                </label>
+                <input
+                  id="kiosk-reg-phone"
+                  type="tel"
+                  value={regPhone}
+                  onChange={(e) => setRegPhone(e.target.value)}
+                  placeholder="e.g. 08103569660"
+                  className="mt-1 w-full rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium focus:border-brand focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink/80" htmlFor="kiosk-reg-matric">
+                  Matric Number <span className="font-normal text-ink/50">(optional)</span>
+                </label>
+                <input
+                  id="kiosk-reg-matric"
+                  value={regMatric}
+                  onChange={(e) => setRegMatric(e.target.value)}
+                  placeholder="e.g. FFS-042"
+                  className="mt-1 w-full rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium focus:border-brand focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-ink/80" htmlFor="kiosk-reg-detail">
+                  Class / Detail <span className="font-normal text-ink/50">(optional)</span>
+                </label>
+                <input
+                  id="kiosk-reg-detail"
+                  value={regDetail}
+                  onChange={(e) => setRegDetail(e.target.value)}
+                  placeholder="e.g. Senior Class"
+                  className="mt-1 w-full rounded-lg border border-line px-3.5 py-2.5 text-sm font-medium focus:border-brand focus:outline-hidden"
+                />
+              </div>
+            </div>
+
+            {regError && <p className="text-xs font-bold text-rose-600">{regError}</p>}
+
+            <div className="flex gap-3 pt-1">
+              <button
+                type="submit"
+                disabled={regSaving}
+                className="flex-1 min-h-[44px] rounded-xl bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+              >
+                {regSaving ? 'Creating profile…' : 'Create Profile'}
+              </button>
+              <button
+                type="button"
+                disabled={regSaving}
+                onClick={() => setShowRegister(false)}
+                className="flex-1 min-h-[44px] rounded-xl border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>

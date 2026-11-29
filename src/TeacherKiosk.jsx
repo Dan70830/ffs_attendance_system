@@ -5,6 +5,8 @@ import {
   CheckCircleIcon,
   CheckIcon,
   DoorOpenIcon,
+  EyeIcon,
+  EyeOffIcon,
   SearchIcon,
   SignOutIcon,
 } from './Icons'
@@ -26,12 +28,17 @@ function getFirstName(fullName) {
   return parts[0] || 'Teacher'
 }
 
-export default function TeacherKiosk({ event, profile, onExit }) {
+export default function TeacherKiosk({ event, profile, email, onExit }) {
   const [currentEvent, setCurrentEvent] = useState(event)
   const [teachers, setTeachers] = useState([])
   const [q, setQ] = useState('')
   const [confirmTeacher, setConfirmTeacher] = useState(null)
   const [notice, setNotice] = useState(null)
+  const [exiting, setExiting] = useState(false)
+  const [pw, setPw] = useState('')
+  const [showPw, setShowPw] = useState(false)
+  const [pwError, setPwError] = useState('')
+  const [pwBusy, setPwBusy] = useState(false)
   const [marking, setMarking] = useState(false)
 
   const isRoomOpen = currentEvent?.status === 'open'
@@ -155,6 +162,22 @@ export default function TeacherKiosk({ event, profile, onExit }) {
     }
   }
 
+  async function tryExit(e) {
+    e.preventDefault()
+    if (pwBusy) return
+    setPwBusy(true)
+    setPwError('')
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pw })
+    setPwBusy(false)
+
+    if (error) {
+      setPwError('Wrong password.')
+    } else {
+      onExit()
+    }
+  }
+
   if (!isRoomOpen) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-mist p-6 text-center">
@@ -167,12 +190,78 @@ export default function TeacherKiosk({ event, profile, onExit }) {
             Teacher check-in for &ldquo;{currentEvent?.title}&rdquo; is currently closed.
           </p>
           <button
-            onClick={onExit}
+            onClick={() => setExiting(true)}
             className="mt-6 w-full rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
           >
             Exit kiosk
           </button>
         </div>
+
+        {exiting && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
+            onClick={() => {
+              setExiting(false)
+              setPw('')
+              setPwError('')
+            }}
+          >
+            <form
+              onSubmit={tryExit}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-xl bg-white p-6 text-left shadow-xl sm:p-7"
+            >
+              <h2 className="text-lg font-extrabold text-ink">Exit teacher kiosk</h2>
+              <p className="mt-1 text-xs text-ink/65">
+                Enter Principal password to return to the dashboard.
+              </p>
+
+              <div className="relative mt-4">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  value={pw}
+                  onChange={(e) => setPw(e.target.value)}
+                  placeholder="Principal password"
+                  className="w-full rounded-md border border-line px-3.5 py-2.5 pr-10 text-sm focus:border-brand"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-ink/50 hover:text-ink cursor-pointer"
+                >
+                  {showPw ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                </button>
+              </div>
+              {pwError && <p className="mt-2 text-xs font-bold text-red">{pwError}</p>}
+
+              <div className="mt-5 flex gap-3">
+                <button
+                  type="submit"
+                  disabled={pwBusy}
+                  className="flex-1 rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+                >
+                  {pwBusy ? 'Checking…' : 'Exit'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExiting(false)
+                    setPw('')
+                    setPwError('')
+                  }}
+                  className="flex-1 rounded-md border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     )
   }
@@ -193,7 +282,7 @@ export default function TeacherKiosk({ event, profile, onExit }) {
           </div>
         </div>
         <button
-          onClick={onExit}
+          onClick={() => setExiting(true)}
           className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-white px-3 text-xs font-bold text-ink hover:bg-mist cursor-pointer"
         >
           <SignOutIcon className="h-3.5 w-3.5" />
@@ -351,6 +440,72 @@ export default function TeacherKiosk({ event, profile, onExit }) {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {exiting && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
+          onClick={() => {
+            setExiting(false)
+            setPw('')
+            setPwError('')
+          }}
+        >
+          <form
+            onSubmit={tryExit}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl sm:p-7"
+          >
+            <h2 className="text-lg font-extrabold text-ink">Exit teacher kiosk</h2>
+            <p className="mt-1 text-xs text-ink/65">
+              Enter Principal password to return to the dashboard.
+            </p>
+
+            <div className="relative mt-4">
+              <input
+                type={showPw ? 'text' : 'password'}
+                required
+                autoFocus
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+                placeholder="Principal password"
+                className="w-full rounded-md border border-line px-3.5 py-2.5 pr-10 text-sm focus:border-brand"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw(!showPw)}
+                aria-label={showPw ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-ink/50 hover:text-ink cursor-pointer"
+              >
+                {showPw ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+              </button>
+            </div>
+            {pwError && <p className="mt-2 text-xs font-bold text-red">{pwError}</p>}
+
+            <div className="mt-5 flex gap-3">
+              <button
+                type="submit"
+                disabled={pwBusy}
+                className="flex-1 rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+              >
+                {pwBusy ? 'Checking…' : 'Exit'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExiting(false)
+                  setPw('')
+                  setPwError('')
+                }}
+                className="flex-1 rounded-md border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

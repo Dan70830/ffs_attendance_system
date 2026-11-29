@@ -235,6 +235,7 @@ export default function App() {
       <TeacherKiosk
         event={selectedEvent}
         profile={profile}
+        email={session.user.email}
         onExit={() => setScreen('teacher-attendance')}
       />
     )
