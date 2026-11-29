@@ -32,6 +32,8 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
   const [actionBusy, setActionBusy] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [infoMsg, setInfoMsg] = useState('')
+  const [undoTarget, setUndoTarget] = useState(null)
+  const [undoing, setUndoing] = useState(false)
 
   const isPrincipal = profile?.role === 'principal'
 
@@ -204,9 +206,22 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
     }
   }
 
-  async function handleUndo(recordId) {
-    const { error } = await supabase.from('attendance').delete().eq('id', recordId)
-    if (!error) {
+  async function handleUndo(record) {
+    if (!record) return
+    setUndoing(true)
+    const { data, error } = await supabase
+      .from('attendance')
+      .delete()
+      .eq('id', record.id)
+      .select('id')
+    setUndoing(false)
+
+    if (error) {
+      showError('Could not undo attendance: ' + error.message)
+    } else if (!data || data.length === 0) {
+      showError('Attendance record was not removed (permission blocked).')
+    } else {
+      setUndoTarget(null)
       loadEventData()
     }
   }
@@ -406,7 +421,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                           </p>
                         </div>
                         <button
-                          onClick={() => handleUndo(record.id)}
+                          onClick={() => setUndoTarget(record)}
                           className="flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold text-red hover:bg-red/10 transition-colors cursor-pointer"
                         >
                           <UndoIcon className="h-3.5 w-3.5" /> Undo
@@ -420,6 +435,55 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
           </div>
         )}
       </div>
+
+      {/* UNDO ATTENDANCE CONFIRMATION MODAL */}
+      {undoTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-xs"
+          onClick={() => !undoing && setUndoTarget(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 border border-line"
+          >
+            <div className="flex items-center gap-3 text-rose-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 border border-rose-200">
+                <UndoIcon className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-ink">Undo Attendance</h3>
+                <p className="text-xs text-ink/60">Confirm before removing this check-in record.</p>
+              </div>
+            </div>
+
+            <p className="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 text-xs text-rose-900">
+              Are you sure you want to remove <strong>{undoTarget.students?.full_name || 'this student'}</strong> from{' '}
+              <strong>{event?.title}</strong>?
+            </p>
+
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                disabled={undoing}
+                onClick={() => setUndoTarget(null)}
+                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={undoing}
+                onClick={() => handleUndo(undoTarget)}
+                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                {undoing ? 'Removing…' : 'Yes, Undo Attendance'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

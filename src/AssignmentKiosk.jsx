@@ -16,6 +16,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
   const [q, setQ] = useState('')
   const [recording, setRecording] = useState(false)
   const [savingScore, setSavingScore] = useState(false)
+  const [selectedScore, setSelectedScore] = useState(null)
   const [notice, setNotice] = useState(null) // { type: 'ok' | 'dup' | 'err', submissionId?, studentId?, studentName, score?, text }
   const inputRef = useRef(null)
 
@@ -74,16 +75,12 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
     }
   }, [assignment?.id])
 
-  // Auto-dismiss confirmation screen after 2.5s (unless saving score) and refocus search input
-  useEffect(() => {
-    if (!notice || savingScore) return
-    const delay = notice.scoreSaved ? 900 : 2500
-    const timer = setTimeout(() => {
-      setNotice(null)
-      inputRef.current?.focus()
-    }, delay)
-    return () => clearTimeout(timer)
-  }, [notice, savingScore])
+  // Keep search input focused when returning from notice screen
+  function handleNextStudent() {
+    setNotice(null)
+    setSelectedScore(null)
+    setTimeout(() => inputRef.current?.focus(), 20)
+  }
 
   // Search filter (matches name or matric number)
   const term = q.trim().toLowerCase()
@@ -109,6 +106,9 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
     // Client-side duplicate check
     const existing = submissionsByStudent.get(student.id)
     if (existing) {
+      setSelectedScore(
+        existing.score !== null && existing.score !== undefined ? Number(existing.score) : null
+      )
       setNotice({
         type: 'dup',
         submissionId: existing.id,
@@ -160,6 +160,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
         next.set(student.id, { id: inserted.id, score: inserted.score })
         return next
       })
+      setSelectedScore(null)
       setNotice({
         type: 'ok',
         submissionId: inserted.id,
@@ -187,25 +188,54 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
     }
   }
 
-  async function handleQuickScore(scoreValue) {
-    if (!notice?.submissionId || savingScore) return
+  async function handleSaveScore() {
+    if (!notice?.submissionId || savingScore || selectedScore === null) return
     setSavingScore(true)
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('assignment_submissions')
-      .update({ score: scoreValue })
+      .update({ score: selectedScore })
       .eq('id', notice.submissionId)
+      .select('id, score')
 
     setSavingScore(false)
-    if (!error) {
+    if (error) {
+      setNotice((prev) =>
+        prev
+          ? {
+              ...prev,
+              scoreSaved: false,
+              scoreError: `Could not save score: ${error.message}`,
+            }
+          : null
+      )
+    } else if (!data || data.length === 0) {
+      setNotice((prev) =>
+        prev
+          ? {
+              ...prev,
+              scoreSaved: false,
+              scoreError:
+                'Score was not saved in the database. Please ensure migration 12_assignment_scores.sql has been run.',
+            }
+          : null
+      )
+    } else {
       setSubmissionsByStudent((prev) => {
         const next = new Map(prev)
         if (notice.studentId) {
-          next.set(notice.studentId, { id: notice.submissionId, score: scoreValue })
+          next.set(notice.studentId, { id: notice.submissionId, score: selectedScore })
         }
         return next
       })
       setNotice((prev) =>
-        prev ? { ...prev, score: scoreValue, scoreSaved: true } : null
+        prev
+          ? {
+              ...prev,
+              score: selectedScore,
+              scoreSaved: true,
+              scoreError: null,
+            }
+          : null
       )
     }
   }
@@ -265,13 +295,9 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
             </button>
           </div>
         ) : notice ? (
-          /* Full-card Confirmation Screen */
+          /* Full-card Confirmation & Manual Scoring Screen */
           <div
-            onClick={() => {
-              setNotice(null)
-              setTimeout(() => inputRef.current?.focus(), 20)
-            }}
-            className={`cursor-pointer rounded-3xl border-2 bg-white p-8 sm:p-12 text-center shadow-lg transition-all space-y-4 ${
+            className={`rounded-3xl border-2 bg-white p-7 sm:p-10 text-center shadow-lg transition-all space-y-5 ${
               notice.type === 'ok'
                 ? 'border-emerald-300'
                 : notice.type === 'dup'
@@ -280,7 +306,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
             }`}
           >
             <div
-              className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
+              className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
                 notice.type === 'ok'
                   ? 'bg-emerald-100 text-emerald-700'
                   : notice.type === 'dup'
@@ -288,52 +314,69 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                   : 'bg-rose-100 text-rose-700'
               }`}
             >
-              <CheckCircleIcon className="h-9 w-9" />
+              <CheckCircleIcon className="h-8 w-8" />
             </div>
 
-            <h2
-              className={`text-2xl font-black sm:text-3xl ${
-                notice.type === 'ok'
-                  ? 'text-emerald-800'
-                  : notice.type === 'dup'
-                  ? 'text-amber-800'
-                  : 'text-rose-800'
-              }`}
-            >
-              {notice.type === 'ok'
-                ? 'Submission Recorded'
-                : notice.type === 'dup'
-                ? 'Already Submitted'
-                : 'Not Recorded'}
-            </h2>
-
-            <p className="text-sm sm:text-base font-bold text-ink/80">{notice.text}</p>
-
-            {/* Optional Quick-Tap Score (0-10) */}
-            {(notice.type === 'ok' || notice.type === 'dup') && notice.submissionId && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="mx-auto max-w-md rounded-2xl border border-line bg-mist/40 p-3.5 space-y-2"
+            <div>
+              <h2
+                className={`text-2xl font-black sm:text-3xl ${
+                  notice.type === 'ok'
+                    ? 'text-emerald-800'
+                    : notice.type === 'dup'
+                    ? 'text-amber-800'
+                    : 'text-rose-800'
+                }`}
               >
-                <p className="text-[11px] font-bold uppercase tracking-wide text-ink/55">
-                  {notice.scoreSaved
-                    ? `Score saved: ${notice.score} / 10`
-                    : notice.score !== null && notice.score !== undefined
-                    ? `Current score: ${notice.score} / 10 (tap to update)`
-                    : 'Optional: Tap score out of 10'}
-                </p>
+                {notice.type === 'ok'
+                  ? 'Submission Recorded'
+                  : notice.type === 'dup'
+                  ? 'Already Submitted'
+                  : 'Not Recorded'}
+              </h2>
+              <p className="mt-1 text-sm sm:text-base font-bold text-ink/80">{notice.text}</p>
+            </div>
+
+            {/* Score Selection (0-10) + Explicit Save Score Button */}
+            {(notice.type === 'ok' || notice.type === 'dup') && notice.submissionId && (
+              <div className="mx-auto max-w-md rounded-2xl border border-line bg-mist/40 p-4 space-y-3">
+                {notice.scoreSaved ? (
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-300 px-3.5 py-1 text-xs font-black text-emerald-800">
+                    <CheckIcon className="h-3.5 w-3.5" />
+                    <span>Score Saved: {notice.score} / 10</span>
+                  </div>
+                ) : (
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-ink/60">
+                    {selectedScore !== null
+                      ? `Selected score: ${selectedScore} / 10`
+                      : notice.score !== null && notice.score !== undefined
+                      ? `Current score: ${notice.score} / 10`
+                      : 'Select score out of 10 (optional)'}
+                  </p>
+                )}
+
+                {notice.scoreError && (
+                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700">
+                    {notice.scoreError}
+                  </p>
+                )}
+
                 <div className="flex flex-wrap justify-center gap-1.5">
                   {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
-                    const isSelected = Number(notice.score) === num
+                    const isSelected = selectedScore === num
                     return (
                       <button
                         key={num}
                         type="button"
                         disabled={savingScore}
-                        onClick={() => handleQuickScore(num)}
-                        className={`h-8 w-8 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                        onClick={() => {
+                          setSelectedScore(num)
+                          setNotice((prev) =>
+                            prev ? { ...prev, scoreSaved: false, scoreError: null } : null
+                          )
+                        }}
+                        className={`h-9 w-9 rounded-lg text-xs font-black transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-brand text-white shadow-xs scale-105'
+                            ? 'bg-brand text-white shadow-sm scale-105'
                             : 'bg-white border border-line text-ink hover:border-brand hover:text-brand'
                         }`}
                       >
@@ -342,10 +385,42 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                     )
                   })}
                 </div>
+
+                {/* Explicit Save Score & Next Student buttons */}
+                <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={savingScore || selectedScore === null}
+                    onClick={handleSaveScore}
+                    className="flex-1 min-h-[40px] rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark disabled:opacity-45 cursor-pointer transition-colors"
+                  >
+                    {savingScore
+                      ? 'Saving score…'
+                      : notice.scoreSaved
+                      ? '✓ Score Saved'
+                      : 'Save Score'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextStudent}
+                    className="flex-1 min-h-[40px] rounded-xl border border-line bg-white px-4 py-2 text-xs sm:text-sm font-bold text-ink hover:bg-mist cursor-pointer transition-colors"
+                  >
+                    {notice.scoreSaved ? 'Next Student →' : 'Skip / Next Student →'}
+                  </button>
+                </div>
               </div>
             )}
 
-            <p className="text-xs text-ink/45">Tap anywhere or wait a moment for the next student…</p>
+            {notice.type === 'err' && (
+              <button
+                type="button"
+                onClick={handleNextStudent}
+                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+              >
+                Try Next Student →
+              </button>
+            )}
           </div>
         ) : (
           /* Student Search & Instant Recording Card */

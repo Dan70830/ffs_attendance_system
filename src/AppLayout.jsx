@@ -14,6 +14,7 @@ import {
   SettingsIcon,
   HelpCircleIcon,
   BookOpenIcon,
+  CheckCircleIcon,
 } from './Icons'
 
 function getInitials(name) {
@@ -60,6 +61,7 @@ export default function AppLayout({
   const isStudentsActive =
     (currentScreen === 'home' && currentTab === 'students') || currentScreen === 'student'
   const isTeachersActive = currentScreen === 'manage-teachers'
+  const isTeacherAttendanceActive = currentScreen === 'teacher-attendance'
   const isGroupsActive = currentScreen === 'manage-groups'
   const isReportsActive = currentScreen === 'reports'
 
@@ -214,7 +216,7 @@ export default function AppLayout({
                 <span>Reports</span>
               </button>
 
-              {/* Principal-only routes */}
+              {/* Principal-only: Manage Teachers & Teacher Attendance */}
               {isPrincipal && (
                 <>
                   <button
@@ -235,6 +237,19 @@ export default function AppLayout({
                         {counts.pendingTeachers}
                       </span>
                     )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleNav('teacher-attendance')}
+                    className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
+                      isTeacherAttendanceActive
+                        ? 'bg-brand/10 text-brand'
+                        : 'text-ink/70 hover:bg-mist hover:text-ink'
+                    }`}
+                  >
+                    <CheckCircleIcon className="h-4 w-4 text-inherit" />
+                    <span>Teacher Attendance</span>
                   </button>
                 </>
               )}
@@ -500,6 +515,17 @@ export default function AppLayout({
                           {counts.pendingTeachers}
                         </span>
                       )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleNav('teacher-attendance')}
+                      className={`flex w-full min-h-[42px] items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                        isTeacherAttendanceActive ? 'bg-brand/10 text-brand' : 'hover:bg-mist text-ink/75'
+                      }`}
+                    >
+                      <CheckCircleIcon className="h-4 w-4" />
+                      <span>Teacher Attendance</span>
                     </button>
                   </>
                 )}

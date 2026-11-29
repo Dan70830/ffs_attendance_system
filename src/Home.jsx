@@ -32,6 +32,16 @@ function formatLagosDate(dateStr) {
   })
 }
 
+function formatAddedDate(timestamp) {
+  if (!timestamp) return '—'
+  return new Date(timestamp).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Africa/Lagos',
+  })
+}
+
 function formatFullHeaderDate() {
   return new Date().toLocaleDateString('en-GB', {
     weekday: 'short',
@@ -1805,13 +1815,20 @@ export default function Home({
                   </div>
                 ) : (
                   <div className="mt-4 divide-y divide-line rounded-xl border border-line overflow-hidden bg-white">
+                    {/* Desktop Column Header */}
+                    <div className="hidden sm:grid sm:grid-cols-12 items-center gap-3 bg-mist/60 px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-ink/55">
+                      <div className="col-span-6">Student</div>
+                      <div className="col-span-2">Date Added</div>
+                      <div className="col-span-4 text-right">Actions</div>
+                    </div>
+
                     {filteredStudents.map((s) => (
                       <div
                         key={s.id}
                         onClick={() => onSelectStudent?.(s)}
-                        className="group flex cursor-pointer items-center justify-between gap-3 p-3.5 transition-colors hover:bg-mist/50"
+                        className="group flex sm:grid sm:grid-cols-12 cursor-pointer items-center justify-between gap-3 p-3.5 sm:px-4 transition-colors hover:bg-mist/50"
                       >
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-1 sm:col-span-6">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="truncate font-bold text-ink text-sm sm:text-base group-hover:text-brand">
                               {s.full_name}
@@ -1828,9 +1845,20 @@ export default function Home({
                             )}
                             {s.detail && <span className="text-ink/30">·</span>}
                             {s.detail && <span>{s.detail}</span>}
+                            {s.created_at && (
+                              <span className="sm:hidden text-ink/45">
+                                · Added {formatAddedDate(s.created_at)}
+                              </span>
+                            )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+
+                        {/* Date Added Column (Desktop) */}
+                        <div className="hidden sm:block sm:col-span-2 text-xs font-semibold text-ink/65">
+                          {formatAddedDate(s.created_at)}
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 sm:col-span-4">
                           {getWhatsAppUrl(s.phone) && (
                             <a
                               href={getWhatsAppUrl(s.phone)}

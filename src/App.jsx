@@ -12,6 +12,8 @@ import UpdatePassword from './UpdatePassword'
 import AttendancePage from './AttendancePage'
 import AssignmentsPage from './AssignmentsPage'
 import AssignmentKiosk from './AssignmentKiosk'
+import TeacherAttendancePage from './TeacherAttendancePage'
+import TeacherKiosk from './TeacherKiosk'
 import ReportsPage from './ReportsPage'
 import AppLayout from './AppLayout'
 
@@ -227,6 +229,17 @@ export default function App() {
     )
   }
 
+  // Teacher Attendance Kiosk: standalone full-screen mode (Principal-only)
+  if (screen === 'teacher-kiosk' && selectedEvent && profile.role === 'principal') {
+    return (
+      <TeacherKiosk
+        event={selectedEvent}
+        profile={profile}
+        onExit={() => setScreen('teacher-attendance')}
+      />
+    )
+  }
+
   // Navigation router function
   const handleNavigate = (targetScreen, targetTab = 'overview') => {
     setScreen(targetScreen)
@@ -268,6 +281,18 @@ export default function App() {
           onOpenKiosk={(assignment) => {
             setSelectedAssignment(assignment)
             setScreen('assignment-kiosk')
+          }}
+        />
+      )}
+
+      {/* Teacher Attendance Workspace (Principal-only kiosk & monitoring) */}
+      {screen === 'teacher-attendance' && profile.role === 'principal' && (
+        <TeacherAttendancePage
+          profile={profile}
+          onBack={() => handleNavigate('home', 'overview')}
+          onOpenTeacherKiosk={(evt) => {
+            setSelectedEvent(evt)
+            setScreen('teacher-kiosk')
           }}
         />
       )}

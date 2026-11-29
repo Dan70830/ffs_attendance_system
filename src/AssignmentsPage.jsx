@@ -63,6 +63,11 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
   // Score editing state: submissionId -> string draft
   const [scoreDrafts, setScoreDrafts] = useState({})
   const [savingScoreId, setSavingScoreId] = useState(null)
+  const [savedScoreId, setSavedScoreId] = useState(null)
+
+  // Undo submission confirmation modal
+  const [undoTarget, setUndoTarget] = useState(null)
+  const [undoing, setUndoing] = useState(false)
 
   const isPrincipal = profile?.role === 'principal'
 
@@ -213,15 +218,24 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
     }
   }
 
-  async function handleUndoSubmission(submissionId) {
+  async function handleUndoSubmission(sub) {
+    if (!sub) return
+    setUndoing(true)
     const { data, error } = await supabase
       .from('assignment_submissions')
       .delete()
-      .eq('id', submissionId)
+      .eq('id', sub.id)
       .select('id')
 
-    if (!error && data && data.length > 0) {
-      setSubmissions((prev) => prev.filter((s) => s.id !== submissionId))
+    setUndoing(false)
+
+    if (error) {
+      alert('Could not undo submission: ' + error.message)
+    } else if (!data || data.length === 0) {
+      alert('Submission was not removed in the database (permission blocked).')
+    } else {
+      setSubmissions((prev) => prev.filter((s) => s.id !== sub.id))
+      setUndoTarget(null)
       loadAssignmentsAndStudents()
     }
   }
@@ -269,6 +283,10 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
         delete next[sub.id]
         return next
       })
+      setSavedScoreId(sub.id)
+      setTimeout(() => {
+        setSavedScoreId((curr) => (curr === sub.id ? null : curr))
+      }, 2500)
     }
   }
 
@@ -539,6 +557,21 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
                               className="w-12 rounded bg-white border border-line px-1.5 py-0.5 text-center text-xs font-black text-ink focus:border-brand focus:outline-hidden"
                             />
                             <span className="text-[11px] font-bold text-ink/55">/ 10</span>
+                            {scoreDrafts[sub.id] !== undefined && (
+                              <button
+                                type="button"
+                                disabled={savingScoreId === sub.id}
+                                onClick={() => handleSaveScore(sub, currentDraft)}
+                                className="ml-1 rounded bg-brand px-2 py-0.5 text-[10px] font-bold text-white hover:bg-brand-dark cursor-pointer"
+                              >
+                                {savingScoreId === sub.id ? '…' : 'Save'}
+                              </button>
+                            )}
+                            {savedScoreId === sub.id && scoreDrafts[sub.id] === undefined && (
+                              <span className="ml-1 text-[10px] font-extrabold text-emerald-700">
+                                ✓ Saved
+                              </span>
+                            )}
                           </div>
 
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
@@ -547,7 +580,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
                           </span>
                           <button
                             type="button"
-                            onClick={() => handleUndoSubmission(sub.id)}
+                            onClick={() => setUndoTarget(sub)}
                             title="Undo submission"
                             className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-bold text-ink/60 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 cursor-pointer transition-colors"
                           >
@@ -867,6 +900,55 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
                 className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? 'Deleting…' : 'Yes, Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* UNDO SUBMISSION CONFIRMATION MODAL */}
+      {undoTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-xs"
+          onClick={() => !undoing && setUndoTarget(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 border border-line"
+          >
+            <div className="flex items-center gap-3 text-rose-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-50 border border-rose-200">
+                <TrashIcon className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-ink">Undo Submission</h3>
+                <p className="text-xs text-ink/60">Confirm before removing this submission record.</p>
+              </div>
+            </div>
+
+            <p className="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 text-xs text-rose-900">
+              Are you sure you want to remove the submission record for{' '}
+              <strong>{undoTarget.students?.full_name || 'this student'}</strong>? Any recorded score will also be removed.
+            </p>
+
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                disabled={undoing}
+                onClick={() => setUndoTarget(null)}
+                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={undoing}
+                onClick={() => handleUndoSubmission(undoTarget)}
+                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                {undoing ? 'Removing…' : 'Yes, Undo Submission'}
               </button>
             </div>
           </div>
