@@ -12,6 +12,8 @@ import {
   WhatsAppIcon,
 } from './Icons'
 import GroupBadge from './GroupBadge'
+import StudentAvatar from './StudentAvatar'
+import { resolveStudentPhotoUrls } from './photoUtils'
 import { getWhatsAppUrl } from './whatsapp'
 
 function formatDate(dateStr) {
@@ -38,6 +40,7 @@ function formatTime(timestamp) {
 export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
   const [assignments, setAssignments] = useState([])
   const [students, setStudents] = useState([])
+  const [photoUrlMap, setPhotoUrlMap] = useState(new Map())
   const [loading, setLoading] = useState(true)
   const [tableMissing, setTableMissing] = useState(false)
 
@@ -80,7 +83,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
         .order('created_at', { ascending: false }),
       supabase
         .from('students')
-        .select('id, full_name, matric_no, phone, detail, group_id, student_groups(id, name, color)')
+        .select('id, full_name, matric_no, phone, detail, photo_path, group_id, student_groups(id, name, color)')
         .eq('active', true)
         .order('full_name'),
     ])
@@ -91,7 +94,10 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
       setTableMissing(false)
       setAssignments(assignRes.data || [])
     }
-    setStudents(studentsRes.data || [])
+    const list = studentsRes.data || []
+    setStudents(list)
+    const urls = await resolveStudentPhotoUrls(list.map((s) => s.photo_path))
+    setPhotoUrlMap(urls)
     setLoading(false)
   }
 
@@ -104,7 +110,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
         .order('created_at', { ascending: false }),
       supabase
         .from('students')
-        .select('id, full_name, matric_no, phone, detail, group_id, student_groups(id, name, color)')
+        .select('id, full_name, matric_no, phone, detail, photo_path, group_id, student_groups(id, name, color)')
         .eq('active', true)
         .order('full_name'),
     ]).then(([assignRes, studentsRes]) => {
@@ -115,7 +121,11 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
         setTableMissing(false)
         setAssignments(assignRes.data || [])
       }
-      setStudents(studentsRes.data || [])
+      const list = studentsRes.data || []
+      setStudents(list)
+      resolveStudentPhotoUrls(list.map((s) => s.photo_path)).then((urls) => {
+        if (mounted) setPhotoUrlMap(urls)
+      })
       setLoading(false)
     })
 
@@ -129,7 +139,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
     let mounted = true
     supabase
       .from('assignment_submissions')
-      .select('id, submitted_at, score, student_id, recorded_by, recorder:recorded_by(full_name), students(id, full_name, matric_no, phone, detail, student_groups(id, name, color))')
+      .select('id, submitted_at, score, student_id, recorded_by, recorder:recorded_by(full_name), students(id, full_name, matric_no, phone, detail, photo_path, student_groups(id, name, color))')
       .eq('assignment_id', selectedId)
       .order('submitted_at', { ascending: false })
       .then(({ data }) => {
@@ -517,17 +527,25 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
 
                     return (
                       <div key={sub.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-white">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-bold text-ink text-sm truncate">
-                              {st?.full_name || 'Unknown student'}
+                        <div className="min-w-0 flex items-center gap-3">
+                          <StudentAvatar
+                            name={st?.full_name}
+                            photoPath={st?.photo_path}
+                            photoUrl={photoUrlMap.get(st?.photo_path)}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-bold text-ink text-sm truncate">
+                                {st?.full_name || 'Unknown student'}
+                              </p>
+                              <GroupBadge group={st?.student_groups} size="xs" />
+                            </div>
+                            <p className="mt-0.5 text-xs text-ink/55">
+                              Recorded {formatTime(sub.submitted_at)}
+                              {sub.recorder?.full_name ? ` by ${sub.recorder.full_name}` : ''}
                             </p>
-                            <GroupBadge group={st?.student_groups} size="xs" />
                           </div>
-                          <p className="mt-0.5 text-xs text-ink/55">
-                            Recorded {formatTime(sub.submitted_at)}
-                            {sub.recorder?.full_name ? ` by ${sub.recorder.full_name}` : ''}
-                          </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -600,14 +618,22 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
               <div className="divide-y divide-line rounded-xl border border-line overflow-hidden">
                 {pendingStudents.map((st) => (
                   <div key={st.id} className="flex items-center justify-between gap-3 p-3.5 bg-white">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-bold text-ink text-sm truncate">{st.full_name}</p>
-                        <GroupBadge group={st.student_groups} size="xs" />
+                    <div className="min-w-0 flex items-center gap-3">
+                      <StudentAvatar
+                        name={st.full_name}
+                        photoPath={st.photo_path}
+                        photoUrl={photoUrlMap.get(st.photo_path)}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-bold text-ink text-sm truncate">{st.full_name}</p>
+                          <GroupBadge group={st.student_groups} size="xs" />
+                        </div>
+                        <p className="mt-0.5 text-xs text-ink/55">
+                          {st.matric_no || 'No matric number'}
+                        </p>
                       </div>
-                      <p className="mt-0.5 text-xs text-ink/55">
-                        {st.matric_no || 'No matric number'}
-                      </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {getWhatsAppUrl(st.phone) && (

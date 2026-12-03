@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { ArrowLeftIcon, DoorOpenIcon, UndoIcon, ArrowRightIcon, TrashIcon } from './Icons'
 import GroupBadge from './GroupBadge'
+import StudentAvatar from './StudentAvatar'
+import { resolveStudentPhotoUrls } from './photoUtils'
 
 function formatEventDate(dateStr) {
   if (!dateStr) return ''
@@ -28,6 +30,7 @@ function formatCheckInTime(timestamp) {
 export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
   const [event, setEvent] = useState(null)
   const [attendance, setAttendance] = useState([])
+  const [photoUrlMap, setPhotoUrlMap] = useState(new Map())
   const [loading, setLoading] = useState(true)
   const [actionBusy, setActionBusy] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -80,12 +83,15 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
     const { data: aData } = await supabase
       .from('attendance')
       .select(
-        'id, created_at, group_id, student_groups(id, name, color), students(id, full_name, matric_no, detail, student_groups(id, name, color))'
+        'id, created_at, group_id, student_groups(id, name, color), students(id, full_name, matric_no, detail, photo_path, student_groups(id, name, color))'
       )
       .eq('event_id', eventId)
       .order('created_at', { ascending: false })
 
-    setAttendance(aData || [])
+    const list = aData || []
+    setAttendance(list)
+    const urls = await resolveStudentPhotoUrls(list.map((r) => r.students?.photo_path))
+    setPhotoUrlMap(urls)
     setLoading(false)
   }
 
@@ -106,13 +112,16 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
       const { data: aData } = await supabase
         .from('attendance')
         .select(
-          'id, created_at, group_id, student_groups(id, name, color), students(id, full_name, matric_no, detail, student_groups(id, name, color))'
+          'id, created_at, group_id, student_groups(id, name, color), students(id, full_name, matric_no, detail, photo_path, student_groups(id, name, color))'
         )
         .eq('event_id', eventId)
         .order('created_at', { ascending: false })
 
       if (!mounted) return
-      setAttendance(aData || [])
+      const list = aData || []
+      setAttendance(list)
+      const urls = await resolveStudentPhotoUrls(list.map((r) => r.students?.photo_path))
+      if (mounted) setPhotoUrlMap(urls)
       setLoading(false)
     }
 
@@ -405,20 +414,28 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                         key={record.id}
                         className="flex items-center justify-between gap-3 py-3.5"
                       >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-bold text-ink">{st?.full_name}</p>
-                            <GroupBadge group={record.student_groups || st?.student_groups} size="xs" />
+                        <div className="min-w-0 flex items-center gap-3">
+                          <StudentAvatar
+                            name={st?.full_name}
+                            photoPath={st?.photo_path}
+                            photoUrl={photoUrlMap.get(st?.photo_path)}
+                            size="sm"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-bold text-ink">{st?.full_name}</p>
+                              <GroupBadge group={record.student_groups || st?.student_groups} size="xs" />
+                            </div>
+                            <p className="text-xs text-ink/60">
+                              {st?.matric_no ? (
+                                <span className="font-medium text-ink/80">{st.matric_no}</span>
+                              ) : (
+                                <span className="italic text-ink/40">No matric number</span>
+                              )}
+                              {st?.detail && ` · ${st.detail}`}
+                              {checkInTime && ` · Checked in at ${checkInTime}`}
+                            </p>
                           </div>
-                          <p className="text-xs text-ink/60">
-                            {st?.matric_no ? (
-                              <span className="font-medium text-ink/80">{st.matric_no}</span>
-                            ) : (
-                              <span className="italic text-ink/40">No matric number</span>
-                            )}
-                            {st?.detail && ` · ${st.detail}`}
-                            {checkInTime && ` · Checked in at ${checkInTime}`}
-                          </p>
                         </div>
                         <button
                           onClick={() => setUndoTarget(record)}

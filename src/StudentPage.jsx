@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { ArrowLeftIcon, CheckCircleIcon, TrashIcon, WhatsAppIcon } from './Icons'
 import GroupBadge from './GroupBadge'
+import StudentAvatar from './StudentAvatar'
+import {
+  compressImageToWebP,
+  invalidateCachedPhotoUrl,
+  resolveStudentPhotoUrls,
+} from './photoUtils'
 import { getWhatsAppUrl } from './whatsapp'
 
 function formatDate(dateStr, timestamp) {
@@ -42,6 +48,9 @@ export default function StudentPage({ studentId, onBack, profile }) {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [photoUrl, setPhotoUrl] = useState(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [showFullPhoto, setShowFullPhoto] = useState(false)
 
   async function handleDeleteStudent() {
     setDeleting(true)
@@ -102,6 +111,12 @@ export default function StudentPage({ studentId, onBack, profile }) {
         setPhone(sData.phone || '')
         setDetail(sData.detail || '')
         setGroupId(sData.group_id || '')
+        if (sData.photo_path) {
+          const urls = await resolveStudentPhotoUrls([sData.photo_path])
+          if (mounted) setPhotoUrl(urls.get(sData.photo_path) || null)
+        } else {
+          setPhotoUrl(null)
+        }
       }
 
       // Fetch attendance history and all sessions so we can show Present vs Missed
@@ -133,6 +148,53 @@ export default function StudentPage({ studentId, onBack, profile }) {
       mounted = false
     }
   }, [studentId])
+
+  async function handlePhotoUpload(e) {
+    const file = e.target.files?.[0]
+    if (!file || !studentId) return
+    e.target.value = ''
+    setError('')
+    setSuccess('')
+    setUploadingPhoto(true)
+
+    try {
+      const webpBlob = await compressImageToWebP(file, 256, 0.82)
+      const storagePath = `${studentId}/avatar.webp`
+
+      const { error: uploadErr } = await supabase.storage
+        .from('student-photos')
+        .upload(storagePath, webpBlob, {
+          contentType: 'image/webp',
+          upsert: true,
+        })
+
+      if (uploadErr) {
+        setError('Could not upload photo: ' + uploadErr.message)
+        setUploadingPhoto(false)
+        return
+      }
+
+      const { error: dbErr } = await supabase
+        .from('students')
+        .update({ photo_path: storagePath })
+        .eq('id', studentId)
+
+      if (dbErr) {
+        setError('Photo uploaded, but could not save reference: ' + dbErr.message)
+      } else {
+        invalidateCachedPhotoUrl(storagePath)
+        const urls = await resolveStudentPhotoUrls([storagePath])
+        setPhotoUrl(urls.get(storagePath) || null)
+        setStudent((prev) => (prev ? { ...prev, photo_path: storagePath } : prev))
+        setSuccess('Student photograph updated.')
+        setTimeout(() => setSuccess(''), 4000)
+      }
+    } catch (err) {
+      setError('Could not process image: ' + err.message)
+    } finally {
+      setUploadingPhoto(false)
+    }
+  }
 
   async function handleSave(e) {
     e.preventDefault()
@@ -243,20 +305,57 @@ export default function StudentPage({ studentId, onBack, profile }) {
         ) : (
           <div className="space-y-6">
             {/* Top overview heading */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl font-extrabold sm:text-3xl text-ink">{student.full_name}</h1>
-                  <GroupBadge group={student.student_groups} size="md" showUnassigned />
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    disabled={!photoUrl}
+                    onClick={() => photoUrl && setShowFullPhoto(true)}
+                    title={photoUrl ? 'Click to view full photograph' : undefined}
+                    className={`block rounded-full transition-all ${
+                      photoUrl
+                        ? 'cursor-pointer hover:ring-4 hover:ring-brand/25 active:scale-95'
+                        : 'cursor-default'
+                    }`}
+                  >
+                    <StudentAvatar
+                      name={student.full_name}
+                      photoPath={student.photo_path}
+                      photoUrl={photoUrl}
+                      size="xl"
+                    />
+                  </button>
+                  <label
+                    htmlFor="student-photo-upload"
+                    title={student.photo_path ? 'Change photo' : 'Upload photo'}
+                    className="mt-2 block text-center text-[11px] font-bold text-brand hover:underline cursor-pointer"
+                  >
+                    {uploadingPhoto ? 'Uploading…' : student.photo_path ? 'Change photo' : 'Add photo'}
+                  </label>
+                  <input
+                    id="student-photo-upload"
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingPhoto}
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
                 </div>
-                <p className="mt-1 text-sm text-ink/60">
-                  {student.matric_no ? (
-                    <span className="font-semibold text-ink">Matric: {student.matric_no}</span>
-                  ) : (
-                    <span className="italic text-ink/50">No matric number yet</span>
-                  )}
-                  {student.detail && ` · ${student.detail}`}
-                </p>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h1 className="text-2xl font-extrabold sm:text-3xl text-ink">{student.full_name}</h1>
+                    <GroupBadge group={student.student_groups} size="md" showUnassigned />
+                  </div>
+                  <p className="mt-1 text-sm text-ink/60">
+                    {student.matric_no ? (
+                      <span className="font-semibold text-ink">Matric: {student.matric_no}</span>
+                    ) : (
+                      <span className="italic text-ink/50">No matric number yet</span>
+                    )}
+                    {student.detail && ` · ${student.detail}`}
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
@@ -509,6 +608,43 @@ export default function StudentPage({ studentId, onBack, profile }) {
           </div>
         )}
       </div>
+
+      {/* ============================================================== */}
+      {/* FULL PHOTOGRAPH LIGHTBOX MODAL                                 */}
+      {/* ============================================================== */}
+      {showFullPhoto && photoUrl && student && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-4 backdrop-blur-xs"
+          onClick={() => setShowFullPhoto(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-w-lg w-full flex-col items-center gap-3 rounded-2xl bg-white p-4 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setShowFullPhoto(false)}
+              aria-label="Close full photograph"
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-mist text-sm font-bold text-ink/70 hover:text-ink cursor-pointer"
+            >
+              ✕
+            </button>
+            <img
+              src={photoUrl}
+              alt={`${student.full_name} full profile`}
+              className="max-h-[75vh] w-full rounded-xl object-contain bg-mist/40"
+            />
+            <div className="text-center">
+              <p className="text-sm font-extrabold text-ink">{student.full_name}</p>
+              {student.matric_no && (
+                <p className="text-xs font-semibold text-brand">{student.matric_no}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ============================================================== */}
       {/* DELETE STUDENT CONFIRMATION MODAL (Principal only)             */}

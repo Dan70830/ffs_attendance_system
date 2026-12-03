@@ -13,6 +13,8 @@ import {
 } from './Icons'
 import GroupBadge from './GroupBadge'
 import ClassTrendChart from './ClassTrendChart'
+import StudentAvatar from './StudentAvatar'
+import { resolveStudentPhotoUrls } from './photoUtils'
 import { getWhatsAppUrl } from './whatsapp'
 
 function formatLagosDate(dateStr) {
@@ -72,6 +74,7 @@ export default function ReportsPage({
 }) {
   const [events, setEvents] = useState([])
   const [students, setStudents] = useState([])
+  const [photoUrlMap, setPhotoUrlMap] = useState(new Map())
   const [attendance, setAttendance] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -99,7 +102,7 @@ export default function ReportsPage({
           .order('created_at', { ascending: false }),
         supabase
           .from('students')
-          .select('id, full_name, matric_no, phone, detail, active, created_at, group_id, student_groups(id, name, color)')
+          .select('id, full_name, matric_no, phone, detail, photo_path, active, created_at, group_id, student_groups(id, name, color)')
           .eq('active', true)
           .order('full_name'),
         supabase
@@ -111,9 +114,13 @@ export default function ReportsPage({
       if (!mounted) return
 
       setEvents(eventsRes.data || [])
-      setStudents(studentsRes.data || [])
+      const sList = studentsRes.data || []
+      setStudents(sList)
       setAttendance(attendanceRes.data || [])
       setLoading(false)
+      resolveStudentPhotoUrls(sList.map((s) => s.photo_path)).then((urls) => {
+        if (mounted) setPhotoUrlMap(urls)
+      })
     }
 
     loadData()
@@ -1053,11 +1060,19 @@ export default function ReportsPage({
                             )}
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-2 mt-3">
-                            <h3 className="text-lg font-extrabold text-ink">
-                              {student.full_name}
-                            </h3>
-                            <GroupBadge group={student.student_groups} size="xs" />
+                          <div className="flex items-center gap-3 mt-3">
+                            <StudentAvatar
+                              name={student.full_name}
+                              photoPath={student.photo_path}
+                              photoUrl={photoUrlMap.get(student.photo_path)}
+                              size="sm"
+                            />
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                              <h3 className="text-lg font-extrabold text-ink truncate">
+                                {student.full_name}
+                              </h3>
+                              <GroupBadge group={student.student_groups} size="xs" />
+                            </div>
                           </div>
                           {student.detail && (
                             <p className="mt-0.5 text-xs font-medium text-ink/60">

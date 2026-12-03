@@ -19,6 +19,12 @@ import {
   WhatsAppIcon,
 } from './Icons'
 import GroupBadge from './GroupBadge'
+import StudentAvatar from './StudentAvatar'
+import {
+  compressImageToWebP,
+  invalidateCachedPhotoUrl,
+  resolveStudentPhotoUrls,
+} from './photoUtils'
 import { getWhatsAppUrl } from './whatsapp'
 
 function formatLagosDate(dateStr) {
@@ -80,6 +86,7 @@ export default function Home({
 }) {
   const [events, setEvents] = useState([])
   const [students, setStudents] = useState([])
+  const [photoUrlMap, setPhotoUrlMap] = useState(new Map())
   const [groups, setGroups] = useState([])
   const [teachers, setTeachers] = useState([])
   const [internalTab, setInternalTab] = useState(currentTab || 'overview')
@@ -103,6 +110,75 @@ export default function Home({
   const [attendanceTimeframe, setAttendanceTimeframe] = useState('this_week') // 'this_week' | 'today' | 'this_month' | 'latest'
   const [deleteStudentTarget, setDeleteStudentTarget] = useState(null)
   const [deletingStudent, setDeletingStudent] = useState(false)
+
+  // Bulk photo upload state (Principal only)
+  const [bulkUploadingPhotos, setBulkUploadingPhotos] = useState(false)
+  const [bulkPhotoStatus, setBulkPhotoStatus] = useState(null) // { total, done, uploaded, skipped: string[], error?: string }
+
+  async function handleBulkPhotoUpload(e) {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (files.length === 0) return
+
+    setBulkUploadingPhotos(true)
+    setBulkPhotoStatus({ total: files.length, done: 0, uploaded: 0, skipped: [] })
+
+    const norm = (str) =>
+      String(str || '')
+        .toLowerCase()
+        .replace(/\.(jpg|jpeg|png|webp|heic)$/i, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+
+    let uploaded = 0
+    const skipped = []
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i]
+      const targetNorm = norm(file.name)
+      const matches = students.filter((s) => norm(s.full_name) === targetNorm)
+
+      if (matches.length !== 1) {
+        skipped.push(file.name)
+        setBulkPhotoStatus({ total: files.length, done: i + 1, uploaded, skipped: [...skipped] })
+        continue
+      }
+
+      const student = matches[0]
+      try {
+        const webpBlob = await compressImageToWebP(file, 256, 0.82)
+        const storagePath = `${student.id}/avatar.webp`
+
+        const { error: upErr } = await supabase.storage
+          .from('student-photos')
+          .upload(storagePath, webpBlob, { contentType: 'image/webp', upsert: true })
+
+        if (upErr) {
+          skipped.push(`${file.name} (${upErr.message})`)
+        } else {
+          const { error: dbErr } = await supabase
+            .from('students')
+            .update({ photo_path: storagePath })
+            .eq('id', student.id)
+
+          if (dbErr) {
+            skipped.push(`${file.name} (${dbErr.message})`)
+          } else {
+            invalidateCachedPhotoUrl(storagePath)
+            uploaded++
+          }
+        }
+      } catch {
+        skipped.push(file.name)
+      }
+
+      setBulkPhotoStatus({ total: files.length, done: i + 1, uploaded, skipped: [...skipped] })
+    }
+
+    setBulkUploadingPhotos(false)
+    loadStudents()
+  }
 
   async function handleDeleteStudent(targetStudent) {
     if (!targetStudent) return
@@ -178,12 +254,14 @@ export default function Home({
   async function loadStudents() {
     const { data } = await supabase
       .from('students')
-      .select('id, full_name, matric_no, phone, detail, active, created_at, group_id, student_groups(id, name, color)')
+      .select('id, full_name, matric_no, phone, detail, photo_path, active, created_at, group_id, student_groups(id, name, color)')
       .eq('active', true)
       .order('full_name')
 
     if (data) {
       setStudents(data)
+      const urls = await resolveStudentPhotoUrls(data.map((s) => s.photo_path))
+      setPhotoUrlMap(urls)
     }
   }
 
@@ -1579,9 +1657,12 @@ export default function Home({
                                   >
                                     <td className="px-5 py-3.5 font-extrabold text-ink">
                                       <div className="flex items-center gap-3">
-                                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-xs font-black text-brand shrink-0">
-                                          {s.full_name ? s.full_name.charAt(0).toUpperCase() : '?'}
-                                        </span>
+                                        <StudentAvatar
+                                          name={s.full_name}
+                                          photoPath={s.photo_path}
+                                          photoUrl={photoUrlMap.get(s.photo_path)}
+                                          size="sm"
+                                        />
                                         <span>{s.full_name}</span>
                                       </div>
                                     </td>
@@ -1677,18 +1758,67 @@ export default function Home({
                       Search, view matriculation numbers, and manage student group placements.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddError('')
-                      setAddMsg('')
-                      setShowAddStudent(true)
-                    }}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark"
-                  >
-                    <PlusIcon className="h-4 w-4" /> Add student
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isPrincipal && (
+                      <>
+                        <label
+                          htmlFor="bulk-photo-upload"
+                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer ${
+                            bulkUploadingPhotos ? 'opacity-50 pointer-events-none' : ''
+                          }`}
+                        >
+                          <span>{bulkUploadingPhotos ? 'Uploading photos…' : 'Bulk upload photos'}</span>
+                        </label>
+                        <input
+                          id="bulk-photo-upload"
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          disabled={bulkUploadingPhotos}
+                          onChange={handleBulkPhotoUpload}
+                          className="hidden"
+                        />
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddError('')
+                        setAddMsg('')
+                        setShowAddStudent(true)
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark cursor-pointer"
+                    >
+                      <PlusIcon className="h-4 w-4" /> Add student
+                    </button>
+                  </div>
                 </div>
+
+                {bulkPhotoStatus && (
+                  <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 p-3.5 text-xs">
+                    <div className="flex items-center justify-between gap-2 font-bold text-ink">
+                      <span>
+                        {bulkUploadingPhotos
+                          ? `Optimizing & uploading photos (${bulkPhotoStatus.done} / ${bulkPhotoStatus.total})…`
+                          : `Bulk photo upload complete: ${bulkPhotoStatus.uploaded} uploaded`}
+                      </span>
+                      {!bulkUploadingPhotos && (
+                        <button
+                          type="button"
+                          onClick={() => setBulkPhotoStatus(null)}
+                          className="text-ink/50 hover:text-ink cursor-pointer"
+                        >
+                          Dismiss
+                        </button>
+                      )}
+                    </div>
+                    {bulkPhotoStatus.skipped.length > 0 && (
+                      <p className="mt-1 text-[11px] text-amber-800">
+                        Skipped ({bulkPhotoStatus.skipped.length}): {bulkPhotoStatus.skipped.join(', ')}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Search Bar & Group Filter Chips */}
                 <div className="mt-4 space-y-3">
@@ -1828,28 +1958,36 @@ export default function Home({
                         onClick={() => onSelectStudent?.(s)}
                         className="group flex sm:grid sm:grid-cols-12 cursor-pointer items-center justify-between gap-3 p-3.5 sm:px-4 transition-colors hover:bg-mist/50"
                       >
-                        <div className="min-w-0 flex-1 sm:col-span-6">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="truncate font-bold text-ink text-sm sm:text-base group-hover:text-brand">
-                              {s.full_name}
-                            </p>
-                            <GroupBadge group={s.student_groups} size="xs" />
-                          </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink/60">
-                            {s.matric_no ? (
-                              <span className="font-semibold text-brand">
-                                {s.matric_no}
-                              </span>
-                            ) : (
-                              <span className="italic text-ink/40">No matric number</span>
-                            )}
-                            {s.detail && <span className="text-ink/30">·</span>}
-                            {s.detail && <span>{s.detail}</span>}
-                            {s.created_at && (
-                              <span className="sm:hidden text-ink/45">
-                                · Added {formatAddedDate(s.created_at)}
-                              </span>
-                            )}
+                        <div className="min-w-0 flex-1 sm:col-span-6 flex items-center gap-3">
+                          <StudentAvatar
+                            name={s.full_name}
+                            photoPath={s.photo_path}
+                            photoUrl={photoUrlMap.get(s.photo_path)}
+                            size="sm"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate font-bold text-ink text-sm sm:text-base group-hover:text-brand">
+                                {s.full_name}
+                              </p>
+                              <GroupBadge group={s.student_groups} size="xs" />
+                            </div>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink/60">
+                              {s.matric_no ? (
+                                <span className="font-semibold text-brand">
+                                  {s.matric_no}
+                                </span>
+                              ) : (
+                                <span className="italic text-ink/40">No matric number</span>
+                              )}
+                              {s.detail && <span className="text-ink/30">·</span>}
+                              {s.detail && <span>{s.detail}</span>}
+                              {s.created_at && (
+                                <span className="sm:hidden text-ink/45">
+                                  · Added {formatAddedDate(s.created_at)}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
 
