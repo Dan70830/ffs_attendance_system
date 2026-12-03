@@ -86,6 +86,8 @@ export default function ReportsPage({
 
   // Filters & search
   const [studentSearch, setStudentSearch] = useState('')
+  const [rateFilter, setRateFilter] = useState('all') // 'all' | 'high' | 'medium' | 'low' | 'zero'
+  const [rateSort, setRateSort] = useState('default') // 'default' | 'desc' | 'asc'
   const [dateFilter, setDateFilter] = useState('all') // 'all' | '30days' | '90days'
 
   useEffect(() => {
@@ -246,18 +248,32 @@ export default function ReportsPage({
     })
   }, [students, eligibleEvents, attendanceByStudent])
 
-  // Filtered student rates
+  // Filtered & sorted student rates
   const filteredStudentRates = useMemo(() => {
     const q = studentSearch.trim().toLowerCase()
-    if (!q) return studentRates
-    return studentRates.filter((s) => {
+    let list = studentRates.filter((s) => {
+      if (rateFilter === 'high' && s.rate < 80) return false
+      if (rateFilter === 'medium' && (s.rate < 50 || s.rate >= 80)) return false
+      if (rateFilter === 'low' && s.rate >= 50) return false
+      if (rateFilter === 'zero' && s.rate !== 0) return false
+
+      if (!q) return true
       return (
         s.full_name?.toLowerCase().includes(q) ||
         s.matric_no?.toLowerCase().includes(q) ||
-        s.detail?.toLowerCase().includes(q)
+        s.detail?.toLowerCase().includes(q) ||
+        s.student_groups?.name?.toLowerCase().includes(q)
       )
     })
-  }, [studentRates, studentSearch])
+
+    if (rateSort === 'desc') {
+      list = [...list].sort((a, b) => b.rate - a.rate || b.attendedCount - a.attendedCount)
+    } else if (rateSort === 'asc') {
+      list = [...list].sort((a, b) => a.rate - b.rate || a.attendedCount - b.attendedCount)
+    }
+
+    return list
+  }, [studentRates, studentSearch, rateFilter, rateSort])
 
   // Selected event object & detail breakdown
   const selectedEventData = useMemo(() => {
@@ -893,27 +909,78 @@ export default function ReportsPage({
                   </div>
                 </div>
 
-                {/* Search box */}
-                <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                    <SearchIcon className="h-4 w-4 text-ink/40" />
-                  </div>
-                  <input
-                    type="text"
-                    value={studentSearch}
-                    onChange={(e) => setStudentSearch(e.target.value)}
-                    placeholder="Filter student by name, matric number, or detail…"
-                    className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-ink placeholder:text-ink/40 focus:border-brand focus:outline-hidden"
-                  />
-                  {studentSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setStudentSearch('')}
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-bold text-ink/40 hover:text-ink"
+                {/* Search box & Attendance Rate Filters */}
+                <div className="space-y-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="relative flex-1">
+                      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+                        <SearchIcon className="h-4 w-4 text-ink/40" />
+                      </div>
+                      <input
+                        type="text"
+                        value={studentSearch}
+                        onChange={(e) => setStudentSearch(e.target.value)}
+                        placeholder="Filter student by name, matric number, group, or detail…"
+                        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-sm font-medium text-ink placeholder:text-ink/40 focus:border-brand focus:outline-hidden"
+                      />
+                      {studentSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setStudentSearch('')}
+                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-bold text-ink/40 hover:text-ink cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+
+                    <select
+                      value={rateSort}
+                      onChange={(e) => setRateSort(e.target.value)}
+                      aria-label="Sort by attendance rate"
+                      className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs font-bold text-ink focus:border-brand focus:outline-hidden cursor-pointer"
                     >
-                      Clear
-                    </button>
-                  )}
+                      <option value="default">Sort: Name (A–Z)</option>
+                      <option value="desc">Sort: Highest Rate First</option>
+                      <option value="asc">Sort: Lowest Rate First</option>
+                    </select>
+                  </div>
+
+                  {/* Rate Filter Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[
+                      { id: 'all', label: `All (${studentRates.length})` },
+                      {
+                        id: 'high',
+                        label: `80%+ (${studentRates.filter((s) => s.rate >= 80).length})`,
+                      },
+                      {
+                        id: 'medium',
+                        label: `50–79% (${studentRates.filter((s) => s.rate >= 50 && s.rate < 80).length})`,
+                      },
+                      {
+                        id: 'low',
+                        label: `Under 50% (${studentRates.filter((s) => s.rate < 50).length})`,
+                      },
+                      {
+                        id: 'zero',
+                        label: `0% (${studentRates.filter((s) => s.rate === 0).length})`,
+                      },
+                    ].map((pill) => (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setRateFilter(pill.id)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                          rateFilter === pill.id
+                            ? 'bg-brand text-white shadow-2xs'
+                            : 'bg-white border border-line text-ink/70 hover:bg-mist'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Student Rates Table / Cards */}
@@ -945,7 +1012,15 @@ export default function ReportsPage({
                               className="cursor-pointer transition-colors hover:bg-mist/40"
                             >
                               <td className="px-5 py-3.5 font-bold text-ink">
-                                {s.full_name}
+                                <div className="flex items-center gap-2.5">
+                                  <StudentAvatar
+                                    name={s.full_name}
+                                    photoPath={s.photo_path}
+                                    photoUrl={photoUrlMap.get(s.photo_path)}
+                                    size="xs"
+                                  />
+                                  <span>{s.full_name}</span>
+                                </div>
                               </td>
                               <td className="px-4 py-3.5">
                                 <GroupBadge group={s.student_groups} size="xs" />

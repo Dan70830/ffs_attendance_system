@@ -34,7 +34,7 @@ export default function StudentAvatar({
         alt={name ? `${name} profile` : 'Student photo'}
         onError={() => setImgError(true)}
         loading="lazy"
-        className={`${sizeCls} shrink-0 rounded-full object-cover border border-line bg-mist ${className}`}
+        className={`${sizeCls} shrink-0 rounded-full object-cover object-top border border-line bg-mist ${className}`}
       />
     )
   }

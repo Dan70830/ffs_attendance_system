@@ -61,21 +61,23 @@ export async function resolveStudentPhotoUrls(photoPaths = []) {
 }
 
 /**
- * Center-crops and resizes an image File to a 256x256 WebP Blob in the browser.
+ * Resizes an image File preserving aspect ratio (maxSide = 720px) and encodes as high-quality WebP.
+ * Crisp for both Retina avatars and full-image lightbox previews while staying ~45-90 KB.
  */
-export async function compressImageToWebP(file, size = 256, quality = 0.82) {
+export async function compressImageToWebP(file, maxSide = 720, quality = 0.9) {
   const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+  const targetWidth = Math.max(1, Math.round(bitmap.width * scale))
+  const targetHeight = Math.max(1, Math.round(bitmap.height * scale))
+
   const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
+  canvas.width = targetWidth
+  canvas.height = targetHeight
   const ctx = canvas.getContext('2d')
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
 
-  // Center-crop square
-  const minSide = Math.min(bitmap.width, bitmap.height)
-  const sx = (bitmap.width - minSide) / 2
-  const sy = (bitmap.height - minSide) / 2
-
-  ctx.drawImage(bitmap, sx, sy, minSide, minSide, 0, 0, size, size)
+  ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight)
   bitmap.close()
 
   return new Promise((resolve, reject) => {

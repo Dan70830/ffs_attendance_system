@@ -147,7 +147,7 @@ export default function Home({
 
       const student = matches[0]
       try {
-        const webpBlob = await compressImageToWebP(file, 256, 0.82)
+        const webpBlob = await compressImageToWebP(file, 720, 0.9)
         const storagePath = `${student.id}/avatar.webp`
 
         const { error: upErr } = await supabase.storage

@@ -158,7 +158,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
     setUploadingPhoto(true)
 
     try {
-      const webpBlob = await compressImageToWebP(file, 256, 0.82)
+      const webpBlob = await compressImageToWebP(file, 720, 0.9)
       const storagePath = `${studentId}/avatar.webp`
 
       const { error: uploadErr } = await supabase.storage
