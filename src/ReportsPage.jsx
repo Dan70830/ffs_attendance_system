@@ -15,7 +15,7 @@ import GroupBadge from './GroupBadge'
 import ClassTrendChart from './ClassTrendChart'
 import StudentAvatar from './StudentAvatar'
 import { resolveStudentPhotoUrls } from './photoUtils'
-import { getWhatsAppUrl } from './whatsapp'
+import { getWhatsAppUrl, fetchWhatsAppTemplate, formatWhatsAppTemplate } from './whatsapp'
 
 function formatLagosDate(dateStr) {
   if (!dateStr) return ''
@@ -76,6 +76,7 @@ export default function ReportsPage({
   const [students, setStudents] = useState([])
   const [photoUrlMap, setPhotoUrlMap] = useState(new Map())
   const [attendance, setAttendance] = useState([])
+  const [whatsAppTemplate, setWhatsAppTemplate] = useState('')
   const [loading, setLoading] = useState(true)
 
   // Navigation tab: 'classes' | 'events' | 'students' | 'followup'
@@ -126,6 +127,9 @@ export default function ReportsPage({
     }
 
     loadData()
+    fetchWhatsAppTemplate().then((tpl) => {
+      if (mounted) setWhatsAppTemplate(tpl)
+    })
 
     return () => {
       mounted = false
@@ -1171,7 +1175,10 @@ export default function ReportsPage({
                           <div className="mt-3 flex flex-wrap gap-2">
                             {getWhatsAppUrl(student.phone) && (
                               <a
-                                href={getWhatsAppUrl(student.phone)}
+                                href={getWhatsAppUrl(
+                                  student.phone,
+                                  formatWhatsAppTemplate(whatsAppTemplate, student.full_name)
+                                )}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"

@@ -13,7 +13,6 @@ import {
   DashboardIcon,
   GraduationCapIcon,
   LayersIcon,
-  BellIcon,
   BookOpenIcon,
   TrashIcon,
   WhatsAppIcon,
@@ -25,7 +24,12 @@ import {
   invalidateCachedPhotoUrl,
   resolveStudentPhotoUrls,
 } from './photoUtils'
-import { getWhatsAppUrl } from './whatsapp'
+import {
+  getWhatsAppUrl,
+  fetchWhatsAppTemplate,
+  formatWhatsAppTemplate,
+  saveWhatsAppTemplate,
+} from './whatsapp'
 
 function formatLagosDate(dateStr) {
   if (!dateStr) return ''
@@ -34,16 +38,6 @@ function formatLagosDate(dateStr) {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    timeZone: 'Africa/Lagos',
-  })
-}
-
-function formatAddedDate(timestamp) {
-  if (!timestamp) return '—'
-  return new Date(timestamp).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
     timeZone: 'Africa/Lagos',
   })
 }
@@ -114,6 +108,55 @@ export default function Home({
   // Bulk photo upload state (Principal only)
   const [bulkUploadingPhotos, setBulkUploadingPhotos] = useState(false)
   const [bulkPhotoStatus, setBulkPhotoStatus] = useState(null) // { total, done, uploaded, skipped: string[], error?: string }
+  const [showMoreMenu, setShowMoreMenu] = useState(false)
+
+  // WhatsApp Message Template state (read by all, edited by Principal only)
+  const [whatsAppTemplate, setWhatsAppTemplate] = useState('')
+  const [showTemplateModal, setShowTemplateModal] = useState(false)
+  const [templateDraft, setTemplateDraft] = useState('')
+  const [savingTemplate, setSavingTemplate] = useState(false)
+  const [templateFeedback, setTemplateFeedback] = useState('')
+  const [templateError, setTemplateError] = useState('')
+
+  useEffect(() => {
+    let mounted = true
+    fetchWhatsAppTemplate().then((tpl) => {
+      if (mounted) setWhatsAppTemplate(tpl)
+    })
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  async function handleSaveTemplate(e) {
+    e.preventDefault()
+    if (!isPrincipal) return
+    setTemplateError('')
+    setTemplateFeedback('')
+    setSavingTemplate(true)
+
+    const { data, error } = await saveWhatsAppTemplate(templateDraft, profile?.id)
+    setSavingTemplate(false)
+
+    if (error) {
+      setTemplateError(
+        error.code === 'PGRST205'
+          ? 'Database table missing. Please run supabase/migrations/15_whatsapp_template.sql in Supabase SQL Editor.'
+          : error.message || 'Could not save template.'
+      )
+    } else {
+      setWhatsAppTemplate(data || '')
+      setTemplateFeedback(
+        data
+          ? 'WhatsApp template saved! All WhatsApp buttons will now prefill this message.'
+          : 'Template cleared. WhatsApp buttons will open an empty chat.'
+      )
+      setTimeout(() => {
+        setTemplateFeedback('')
+        setShowTemplateModal(false)
+      }, 1400)
+    }
+  }
 
   async function handleBulkPhotoUpload(e) {
     const files = Array.from(e.target.files || [])
@@ -211,7 +254,13 @@ export default function Home({
     if (onCountsLoaded) {
       const pendingTeachersCount = teachers.filter((t) => !t.approved).length
       const assignedGroupIds = new Set(
-        groups.filter((g) => g.lead_teacher_id === profile?.id).map((g) => g.id)
+        groups
+          .filter(
+            (g) =>
+              g.lead_teacher_id === profile?.id ||
+              (g.group_supervisors || []).some((sup) => sup.teacher_id === profile?.id)
+          )
+          .map((g) => g.id)
       )
       const myCount = students.filter(
         (s) => s.group_id && assignedGroupIds.has(s.group_id)
@@ -266,14 +315,26 @@ export default function Home({
   }
 
   async function loadGroups() {
-    const { data } = await supabase
+    const { data, error } = await supabase
+      .from('student_groups')
+      .select('id, name, color, lead_teacher_id, group_supervisors(id, teacher_id, supervisor_number, teacher:teacher_id(id, full_name))')
+      .eq('active', true)
+      .order('name')
+
+    if (!error && data) {
+      setGroups(data)
+      return
+    }
+
+    // Fallback if group_supervisors table hasn't been created yet (migration 16)
+    const { data: fallbackData } = await supabase
       .from('student_groups')
       .select('id, name, color, lead_teacher_id')
       .eq('active', true)
       .order('name')
 
-    if (data) {
-      setGroups(data)
+    if (fallbackData) {
+      setGroups(fallbackData)
     }
   }
 
@@ -417,7 +478,11 @@ export default function Home({
   const todaysEvents = events.filter((e) => e.event_date === todayStr)
   const pastEvents = events.filter((e) => e.event_date < todayStr)
   const openRoomToday = todaysEvents.find((e) => e.status === 'open')
-  const myAssignedGroups = groups.filter((g) => g.lead_teacher_id === profile?.id)
+  const myAssignedGroups = groups.filter(
+    (g) =>
+      g.lead_teacher_id === profile?.id ||
+      (g.group_supervisors || []).some((sup) => sup.teacher_id === profile?.id)
+  )
   const myLeadGroup = myAssignedGroups[0] || null
   const myAssignedGroupIds = new Set(myAssignedGroups.map((g) => g.id))
   const myAssignedStudents = students.filter(
@@ -537,6 +602,8 @@ export default function Home({
   const filteredStudents = students.filter((s) => {
     if (groupFilter === 'unassigned') {
       if (s.group_id) return false
+    } else if (groupFilter === 'missing-matric') {
+      if (s.matric_no && s.matric_no.trim() !== '') return false
     } else if (groupFilter !== 'all') {
       if (s.group_id !== groupFilter) return false
     }
@@ -562,41 +629,8 @@ export default function Home({
         </div>
       )}
 
-      {/* Top Page Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-            Dashboard
-          </h1>
-          <p className="mt-0.5 text-xs text-ink/65 sm:text-sm">
-            Overview of attendance and school activities.
-          </p>
-        </div>
-
-        {/* Right utility buttons: Lagos Date Pill & Notification Bell */}
-        <div className="flex items-center gap-2.5">
-          <div className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs">
-            <CalendarIcon className="h-4 w-4 text-ink/50" />
-            <span>{formatFullHeaderDate()}</span>
-          </div>
-
-          <div className="relative">
-            <button
-              type="button"
-              title="Notifications"
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-white text-ink/65 shadow-2xs hover:bg-mist transition-colors cursor-pointer"
-            >
-              <BellIcon className="h-4 w-4" />
-              {openRoomToday && (
-                <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-ok animate-pulse" />
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Tab Segmented Switcher (< 1024px) */}
-      <div className="flex rounded-xl border border-line bg-white p-1 shadow-2xs lg:hidden">
+      {/* Tab Switcher (< 1024px) right under the top bar */}
+      <div className="flex rounded-lg border border-line bg-white p-1 lg:hidden">
         <button
           type="button"
           onClick={() => setTab('overview')}
@@ -645,183 +679,153 @@ export default function Home({
       {/* ============================================================ */}
       {activeTab === 'overview' && (
             <div className="space-y-6">
-              {/* Welcome Hero Card */}
-              <section className="rounded-2xl border border-line bg-white p-5 sm:p-7 relative overflow-hidden shadow-2xs">
-                {/* Soft mint base gradient from white on the left to calm mint-teal on the right */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white via-[#f6faf8] to-[#e7f4f0]" />
-
-                {/* Flowing Organic Wave Ribbons on the right */}
-                <svg
-                  className="pointer-events-none absolute right-0 top-0 h-full w-full sm:w-3/5 lg:w-1/2 object-cover overflow-hidden opacity-40 sm:opacity-85 transition-opacity"
-                  viewBox="0 0 500 200"
-                  preserveAspectRatio="none"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <linearGradient id="mint-grad-1" x1="500" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#0b5d5b" stopOpacity="0.14" />
-                      <stop stopColor="#10b981" stopOpacity="0.04" />
-                    </linearGradient>
-                    <linearGradient id="mint-grad-2" x1="450" y1="20" x2="160" y2="180" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#10b981" stopOpacity="0.16" />
-                      <stop stopColor="#34d399" stopOpacity="0.05" />
-                    </linearGradient>
-                    <linearGradient id="mint-grad-3" x1="500" y1="100" x2="300" y2="200" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#059669" stopOpacity="0.11" />
-                      <stop stopColor="#6ee7b7" stopOpacity="0.03" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Organic Layer 1 - Deep Background Flow */}
-                  <path
-                    d="M180 0C250 80 320 20 420 70C470 95 490 60 500 40V200H220C280 160 310 110 240 70C200 45 185 20 180 0Z"
-                    fill="url(#mint-grad-1)"
-                  />
-
-                  {/* Organic Layer 2 - Translucent Ribbon Wave */}
-                  <path
-                    d="M260 0C320 60 360 40 430 85C480 115 495 100 500 90V200H320C380 150 370 90 320 60C290 40 270 20 260 0Z"
-                    fill="url(#mint-grad-2)"
-                  />
-
-                  {/* Organic Layer 3 - Foreground Soft Swell */}
-                  <path
-                    d="M340 0C390 50 430 45 470 90C490 112 498 130 500 140V200H400C450 160 440 100 390 70C365 52 350 25 340 0Z"
-                    fill="url(#mint-grad-3)"
-                  />
-
-                  {/* Delicate Wave Lines for Elegance & Depth */}
-                  <path
-                    d="M210 0C285 75 350 30 440 78C480 98 495 88 500 82"
-                    stroke="#10b981"
-                    strokeOpacity="0.22"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M295 0C355 65 390 48 460 92C485 108 495 102 500 98"
-                    stroke="#0b5d5b"
-                    strokeOpacity="0.16"
-                    strokeWidth="1"
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-xl font-black text-ink sm:text-2xl">
-                        {getLagosGreeting()}, {first}
-                      </h2>
-                      <span className="rounded-full bg-brand/10 border border-brand/20 px-2.5 py-0.5 text-xs font-extrabold text-brand">
-                        {isPrincipal ? 'Principal' : 'Teacher'}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs sm:text-sm text-ink/70">
-                      Here&apos;s what&apos;s happening at Firm Foundation School today.
-                    </p>
+              {/* Clean Greeting Section (no decorative background) */}
+              <section className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-xl font-black text-ink sm:text-2xl">
+                      {getLagosGreeting()}, {first}
+                    </h1>
+                    <span className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand">
+                      {isPrincipal ? 'Principal' : 'Teacher'}
+                    </span>
                   </div>
+                  <p className="mt-1 text-xs font-medium text-ink/60">
+                    {formatFullHeaderDate()}
+                  </p>
+                </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateEvent(true)}
-                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
-                    >
-                      <PlusIcon className="h-4 w-4" />
-                      <span>Create event</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAddError('')
-                        setAddMsg('')
-                        setShowAddStudent(true)
-                      }}
-                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-xs sm:text-sm font-bold text-ink shadow-2xs hover:bg-mist transition-all cursor-pointer active:scale-95"
-                    >
-                      <UserPlusIcon className="h-4 w-4 text-ink/65" />
-                      <span>Add student</span>
-                    </button>
-                  </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateEvent(true)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-brand-dark transition-colors cursor-pointer"
+                  >
+                    <PlusIcon className="h-4 w-4" />
+                    <span>Create event</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddError('')
+                      setAddMsg('')
+                      setShowAddStudent(true)
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-xs sm:text-sm font-bold text-ink hover:bg-mist transition-colors cursor-pointer"
+                  >
+                    <UserPlusIcon className="h-4 w-4 text-ink/65" />
+                    <span>Add student</span>
+                  </button>
                 </div>
               </section>
 
-              {/* 4 High-Level KPI Summary Cards */}
-              <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {/* Today's Sessions (above Statistics) */}
+              <section className="rounded-xl border border-line bg-white p-4 sm:p-5">
+                <div className="flex items-center justify-between border-b border-line pb-3">
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-base font-black text-ink">Today&apos;s Sessions</h2>
+                    <span className="text-xs font-bold text-ink/50">({todaysEvents.length})</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateEvent(true)}
+                    className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                  >
+                    + New session
+                  </button>
+                </div>
+
+                {todaysEvents.length === 0 ? (
+                  <p className="py-5 text-center text-xs text-ink/55">
+                    No sessions scheduled for today yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-line">
+                    {todaysEvents.map((evt) => {
+                      const count = evt.attendance?.length || 0
+                      const isLive = evt.status === 'open'
+                      return (
+                        <div
+                          key={evt.id}
+                          onClick={() => onSelectEvent(evt)}
+                          className="flex cursor-pointer items-center justify-between gap-3 py-3 hover:bg-mist/40 px-2 rounded-lg transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-bold text-ink text-sm truncate">{evt.title}</p>
+                            <p className="text-xs text-ink/60">
+                              <span className="font-bold text-brand">{count}</span> marked present
+                            </p>
+                          </div>
+                          <span
+                            className={`rounded-md px-2.5 py-1 text-[11px] font-bold shrink-0 ${
+                              isLive
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-mist text-ink/65'
+                            }`}
+                          >
+                            {isLive ? 'Live' : evt.status === 'closed' ? 'Closed' : 'Scheduled'}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+
+              {/* Compact 4 KPI Summary Cards */}
+              <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {isPrincipal ? (
                   <>
                     {/* 1. Total Students */}
                     <div
                       onClick={() => setTab('students')}
-                      className="flex flex-col justify-between rounded-xl border border-line bg-white p-4 sm:p-5 shadow-2xs hover:border-brand/40 transition-colors cursor-pointer"
+                      className="rounded-xl border border-line bg-white p-3.5 hover:border-brand/40 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
-                          <UsersIcon className="h-5 w-5" />
-                        </span>
-                        <span className="text-xs font-bold text-ink/50">Students</span>
-                      </div>
-                      <div className="mt-4">
-                        <p className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-                          {students.length}
-                        </p>
-                        <p className="mt-0.5 text-xs font-bold text-emerald-700">
-                          ↑ All active roster
-                        </p>
-                      </div>
+                      <p className="text-xs font-semibold text-ink/60">Students</p>
+                      <p className="mt-1 text-2xl font-black text-ink">{students.length}</p>
+                      <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">Active roster</p>
                     </div>
 
-                    {/* 2. Student Groups */}
+                    {/* 2. Student Groups (with highlighted clickable unassigned count) */}
                     <div
                       onClick={onManageGroups}
-                      className="flex flex-col justify-between rounded-xl border border-line bg-white p-4 sm:p-5 shadow-2xs hover:border-brand/40 transition-colors cursor-pointer"
+                      className="rounded-xl border border-line bg-white p-3.5 hover:border-brand/40 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
-                          <LayersIcon className="h-5 w-5" />
-                        </span>
-                        <span className="text-xs font-bold text-ink/50">Groups</span>
-                      </div>
-                      <div className="mt-4">
-                        <p className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-                          {groups.length}
-                        </p>
-                        <p className="mt-0.5 text-xs font-semibold text-ink/60 truncate">
-                          {unassignedStudentsCount > 0
-                            ? `${unassignedStudentsCount} unassigned`
-                            : 'All assigned'}
-                        </p>
-                      </div>
+                      <p className="text-xs font-semibold text-ink/60">Groups</p>
+                      <p className="mt-1 text-2xl font-black text-ink">{groups.length}</p>
+                      {unassignedStudentsCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setGroupFilter('unassigned')
+                            setTab('students')
+                          }}
+                          className="mt-0.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-800 hover:bg-amber-200 cursor-pointer"
+                        >
+                          {unassignedStudentsCount} unassigned →
+                        </button>
+                      ) : (
+                        <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">All assigned</p>
+                      )}
                     </div>
 
                     {/* 3. Teachers */}
                     <div
                       onClick={onManageTeachers}
-                      className="flex flex-col justify-between rounded-xl border border-line bg-white p-4 sm:p-5 shadow-2xs hover:border-brand/40 transition-colors cursor-pointer"
+                      className="rounded-xl border border-line bg-white p-3.5 hover:border-brand/40 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
-                          <GraduationCapIcon className="h-5 w-5" />
-                        </span>
-                        <span className="text-xs font-bold text-ink/50">Teachers</span>
-                      </div>
-                      <div className="mt-4">
-                        <p className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
-                          {approvedTeachersCount || 1}
-                        </p>
-                        <p
-                          className={`mt-0.5 text-xs font-bold truncate ${
-                            pendingTeachersCount > 0 ? 'text-amber-700' : 'text-emerald-700'
-                          }`}
-                        >
-                          {pendingTeachersCount > 0
-                            ? `↑ ${pendingTeachersCount} pending approval`
-                            : 'All approved'}
-                        </p>
-                      </div>
+                      <p className="text-xs font-semibold text-ink/60">Teachers</p>
+                      <p className="mt-1 text-2xl font-black text-ink">{approvedTeachersCount || 1}</p>
+                      <p
+                        className={`mt-0.5 text-[11px] font-semibold truncate ${
+                          pendingTeachersCount > 0 ? 'text-amber-700' : 'text-emerald-700'
+                        }`}
+                      >
+                        {pendingTeachersCount > 0
+                          ? `${pendingTeachersCount} pending approval`
+                          : 'All approved'}
+                      </p>
                     </div>
                   </>
                 ) : (
@@ -1355,7 +1359,7 @@ export default function Home({
                     </h3>
 
                     {isPrincipal ? (
-                      <div className="mt-4 grid grid-cols-3 gap-3">
+                      <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
                         {/* Action 1: Add Student */}
                         <button
                           type="button"
@@ -1404,6 +1408,28 @@ export default function Home({
                           </span>
                           <span className="text-[11px] font-bold text-ink leading-tight">
                             Manage Groups
+                          </span>
+                        </button>
+
+                        {/* Action 4: WhatsApp Template (Principal only) */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTemplateDraft(whatsAppTemplate)
+                            setTemplateError('')
+                            setTemplateFeedback('')
+                            setShowTemplateModal(true)
+                          }}
+                          className="relative flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-mist/30 p-3 text-center transition-all hover:bg-mist hover:border-brand/30 cursor-pointer group active:scale-95"
+                        >
+                          {whatsAppTemplate && (
+                            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-500" title="Template active" />
+                          )}
+                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                            <WhatsAppIcon className="h-5 w-5" />
+                          </span>
+                          <span className="text-[11px] font-bold text-ink leading-tight">
+                            WhatsApp Msg
                           </span>
                         </button>
                       </div>
@@ -1696,7 +1722,10 @@ export default function Home({
                                       <div className="inline-flex items-center justify-end gap-2">
                                         {getWhatsAppUrl(s.phone) && (
                                           <a
-                                            href={getWhatsAppUrl(s.phone)}
+                                            href={getWhatsAppUrl(
+                                              s.phone,
+                                              formatWhatsAppTemplate(whatsAppTemplate, s.full_name)
+                                            )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             onClick={(e) => e.stopPropagation()}
@@ -1749,288 +1778,312 @@ export default function Home({
           {/* VIEW: STUDENTS DIRECTORY (When Students Tab is active)       */}
           {/* ============================================================ */}
           {activeTab === 'students' && (
-            <div className="space-y-6">
-              <section className="rounded-xl border border-line bg-white p-5 shadow-2xs sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                  <div>
-                    <h2 className="text-xl font-black text-ink">Student Roster</h2>
-                    <p className="text-xs text-ink/65">
-                      Search, view matriculation numbers, and manage student group placements.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {isPrincipal && (
-                      <>
-                        <label
-                          htmlFor="bulk-photo-upload"
-                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer ${
-                            bulkUploadingPhotos ? 'opacity-50 pointer-events-none' : ''
-                          }`}
-                        >
-                          <span>{bulkUploadingPhotos ? 'Uploading photos…' : 'Bulk upload photos'}</span>
-                        </label>
-                        <input
-                          id="bulk-photo-upload"
-                          type="file"
-                          multiple
-                          accept="image/*"
-                          disabled={bulkUploadingPhotos}
-                          onChange={handleBulkPhotoUpload}
-                          className="hidden"
-                        />
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAddError('')
-                        setAddMsg('')
-                        setShowAddStudent(true)
-                      }}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark cursor-pointer"
-                    >
-                      <PlusIcon className="h-4 w-4" /> Add student
-                    </button>
-                  </div>
-                </div>
+            <div className="space-y-4">
+              {/* Clean Header & Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-xl font-black text-ink sm:text-2xl">
+                  Students <span className="text-sm font-bold text-ink/50">({students.length})</span>
+                </h1>
 
-                {bulkPhotoStatus && (
-                  <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 p-3.5 text-xs">
-                    <div className="flex items-center justify-between gap-2 font-bold text-ink">
-                      <span>
-                        {bulkUploadingPhotos
-                          ? `Optimizing & uploading photos (${bulkPhotoStatus.done} / ${bulkPhotoStatus.total})…`
-                          : `Bulk photo upload complete: ${bulkPhotoStatus.uploaded} uploaded`}
-                      </span>
-                      {!bulkUploadingPhotos && (
-                        <button
-                          type="button"
-                          onClick={() => setBulkPhotoStatus(null)}
-                          className="text-ink/50 hover:text-ink cursor-pointer"
-                        >
-                          Dismiss
-                        </button>
-                      )}
-                    </div>
-                    {bulkPhotoStatus.skipped.length > 0 && (
-                      <p className="mt-1 text-[11px] text-amber-800">
-                        Skipped ({bulkPhotoStatus.skipped.length}): {bulkPhotoStatus.skipped.join(', ')}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Search Bar & Group Filter Chips */}
-                <div className="mt-4 space-y-3">
-                  <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-                      <SearchIcon className="h-4 w-4 text-ink/40" />
-                    </div>
-                    <input
-                      type="text"
-                      value={studentSearch}
-                      onChange={(e) => setStudentSearch(e.target.value)}
-                      placeholder="Search name, matric number, or group…"
-                      className="min-h-[40px] w-full rounded-lg border border-line bg-white py-2 pl-10 pr-4 text-sm font-medium text-ink placeholder:text-ink/40 focus:border-brand"
-                    />
-                    {studentSearch && (
+                <div className="flex items-center gap-2">
+                  {isPrincipal && (
+                    <div className="relative">
                       <button
                         type="button"
-                        onClick={() => setStudentSearch('')}
-                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-bold text-ink/40 hover:text-ink cursor-pointer"
+                        onClick={() => setShowMoreMenu((prev) => !prev)}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-mist transition-colors cursor-pointer"
                       >
-                        ✕
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Group Filter Chips */}
-                  {groups.length > 0 && (
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
-                      <button
-                        type="button"
-                        onClick={() => setGroupFilter('all')}
-                        className={`inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                          groupFilter === 'all'
-                            ? 'bg-brand text-white shadow-xs'
-                            : 'bg-mist text-ink/70 hover:bg-line/50'
-                        }`}
-                      >
-                        All ({students.length})
+                        <span>More</span>
+                        <ChevronDownIcon className="h-4 w-4 text-ink/60" />
                       </button>
 
-                      {myLeadGroup && (
-                        <button
-                          type="button"
-                          onClick={() => setGroupFilter(myLeadGroup.id)}
-                          className={`inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                            groupFilter === myLeadGroup.id
-                              ? 'bg-brand text-white shadow-xs'
-                              : 'bg-brand/10 text-brand border border-brand/20 hover:bg-brand/15'
-                          }`}
+                      {showMoreMenu && (
+                        <div
+                          onMouseLeave={() => setShowMoreMenu(false)}
+                          className="absolute right-0 mt-1.5 w-52 rounded-xl border border-line bg-white p-1.5 shadow-lg z-30"
                         >
-                          ★ My Group ({students.filter((s) => s.group_id === myLeadGroup.id).length})
-                        </button>
-                      )}
-
-                      {groups.map((g) => {
-                        if (myLeadGroup && g.id === myLeadGroup.id) return null
-                        const count = students.filter((s) => s.group_id === g.id).length
-                        return (
-                          <button
-                            key={g.id}
-                            type="button"
-                            onClick={() => setGroupFilter(g.id)}
-                            className={`inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                              groupFilter === g.id
-                                ? 'bg-brand text-white shadow-xs'
-                                : 'bg-mist text-ink/70 hover:bg-line/50'
+                          <label
+                            htmlFor="bulk-photo-upload"
+                            onClick={() => setShowMoreMenu(false)}
+                            className={`flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-ink hover:bg-mist cursor-pointer ${
+                              bulkUploadingPhotos ? 'opacity-50 pointer-events-none' : ''
                             }`}
                           >
-                            {g.name} ({count})
+                            <span>{bulkUploadingPhotos ? 'Uploading photos…' : 'Bulk upload photos'}</span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowMoreMenu(false)
+                              setTemplateDraft(whatsAppTemplate)
+                              setTemplateError('')
+                              setTemplateFeedback('')
+                              setShowTemplateModal(true)
+                            }}
+                            className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-ink hover:bg-mist cursor-pointer"
+                          >
+                            <span>WhatsApp template</span>
                           </button>
-                        )
-                      })}
+                        </div>
+                      )}
 
-                      <button
-                        type="button"
-                        onClick={() => setGroupFilter('unassigned')}
-                        className={`inline-flex min-h-[36px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                          groupFilter === 'unassigned'
-                            ? 'bg-amber-600 text-white shadow-xs font-bold'
-                            : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                        }`}
-                      >
-                        Unassigned ({students.filter((s) => !s.group_id).length})
-                      </button>
+                      <input
+                        id="bulk-photo-upload"
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        disabled={bulkUploadingPhotos}
+                        onChange={handleBulkPhotoUpload}
+                        className="hidden"
+                      />
                     </div>
                   )}
 
-                  {/* Active Teacher Group Filter Banner */}
-                  {myLeadGroup && groupFilter === myLeadGroup.id && (
-                    <div className="mt-3 flex items-center justify-between rounded-xl border border-brand/20 bg-brand/5 p-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-xs font-black text-white">
-                          ★
-                        </span>
-                        <div>
-                          <p className="text-xs font-bold text-ink">
-                            Showing students assigned to your group:{' '}
-                            <span className="font-extrabold text-brand">{myLeadGroup.name}</span>
-                          </p>
-                          <p className="text-[11px] text-ink/65">
-                            You are the lead teacher for this group of {myAssignedStudents.length} students.
-                          </p>
-                        </div>
-                      </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddError('')
+                      setAddMsg('')
+                      setShowAddStudent(true)
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-brand-dark transition-colors cursor-pointer"
+                  >
+                    <PlusIcon className="h-4 w-4" />
+                    <span>Add student</span>
+                  </button>
+                </div>
+              </div>
+
+              {bulkPhotoStatus && (
+                <div className="rounded-lg border border-brand/25 bg-brand/5 p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2 font-bold text-ink">
+                    <span>
+                      {bulkUploadingPhotos
+                        ? `Optimizing & uploading photos (${bulkPhotoStatus.done} / ${bulkPhotoStatus.total})…`
+                        : `Bulk photo upload complete: ${bulkPhotoStatus.uploaded} uploaded`}
+                    </span>
+                    {!bulkUploadingPhotos && (
                       <button
                         type="button"
-                        onClick={() => setGroupFilter('all')}
-                        className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                        onClick={() => setBulkPhotoStatus(null)}
+                        className="text-ink/50 hover:text-ink cursor-pointer"
                       >
-                        View all
+                        Dismiss
                       </button>
-                    </div>
+                    )}
+                  </div>
+                  {bulkPhotoStatus.skipped.length > 0 && (
+                    <p className="mt-1 text-[11px] text-amber-800">
+                      Skipped ({bulkPhotoStatus.skipped.length}): {bulkPhotoStatus.skipped.join(', ')}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Search & Scrollable Filter Toolbar */}
+              <div className="space-y-2.5 border-b border-line pb-4">
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+                    <SearchIcon className="h-4 w-4 text-ink/40" />
+                  </div>
+                  <input
+                    type="text"
+                    value={studentSearch}
+                    onChange={(e) => setStudentSearch(e.target.value)}
+                    placeholder="Search name, matric number, or group…"
+                    className="min-h-[44px] w-full rounded-lg border border-line bg-white py-2 pl-10 pr-10 text-sm font-medium text-ink placeholder:text-ink/40 focus:border-brand focus:outline-hidden"
+                  />
+                  {studentSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setStudentSearch('')}
+                      aria-label="Clear search"
+                      className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center text-xs font-bold text-ink/45 hover:text-ink cursor-pointer"
+                    >
+                      ✕
+                    </button>
                   )}
                 </div>
 
-                {/* Students List */}
-                {students.length === 0 ? (
-                  <div className="mt-4 rounded-xl border border-dashed border-line bg-mist/20 p-8 text-center text-xs text-ink/60">
-                    No students added yet.
-                  </div>
-                ) : filteredStudents.length === 0 ? (
-                  <div className="mt-4 rounded-xl border border-dashed border-line bg-mist/20 p-8 text-center text-xs text-ink/60">
-                    No students matching &ldquo;{studentSearch || groupFilter}&rdquo;.
-                  </div>
-                ) : (
-                  <div className="mt-4 divide-y divide-line rounded-xl border border-line overflow-hidden bg-white">
-                    {/* Desktop Column Header */}
-                    <div className="hidden sm:grid sm:grid-cols-12 items-center gap-3 bg-mist/60 px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-wider text-ink/55">
-                      <div className="col-span-6">Student</div>
-                      <div className="col-span-2">Date Added</div>
-                      <div className="col-span-4 text-right">Actions</div>
-                    </div>
-
-                    {filteredStudents.map((s) => (
-                      <div
-                        key={s.id}
-                        onClick={() => onSelectStudent?.(s)}
-                        className="group flex sm:grid sm:grid-cols-12 cursor-pointer items-center justify-between gap-3 p-3.5 sm:px-4 transition-colors hover:bg-mist/50"
+                {/* Group & Missing Matric Filters (only selected filter highlighted) */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
+                  {[
+                    { id: 'all', label: `All (${students.length})` },
+                    ...(myLeadGroup
+                      ? [
+                          {
+                            id: myLeadGroup.id,
+                            label: `${myLeadGroup.name} (${students.filter((s) => s.group_id === myLeadGroup.id).length})`,
+                          },
+                        ]
+                      : []),
+                    ...groups
+                      .filter((g) => !(myLeadGroup && g.id === myLeadGroup.id))
+                      .map((g) => ({
+                        id: g.id,
+                        label: `${g.name} (${students.filter((s) => s.group_id === g.id).length})`,
+                      })),
+                    {
+                      id: 'unassigned',
+                      label: `Unassigned (${students.filter((s) => !s.group_id).length})`,
+                    },
+                    {
+                      id: 'missing-matric',
+                      label: `Missing matric number (${students.filter((s) => !s.matric_no || !s.matric_no.trim()).length})`,
+                    },
+                  ].map((f) => {
+                    const isActive = groupFilter === f.id
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setGroupFilter(f.id)}
+                        className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                          isActive
+                            ? 'bg-brand text-white'
+                            : 'bg-white border border-line text-ink/70 hover:bg-mist'
+                        }`}
                       >
-                        <div className="min-w-0 flex-1 sm:col-span-6 flex items-center gap-3">
-                          <StudentAvatar
-                            name={s.full_name}
-                            photoPath={s.photo_path}
-                            photoUrl={photoUrlMap.get(s.photo_path)}
-                            size="sm"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="truncate font-bold text-ink text-sm sm:text-base group-hover:text-brand">
+                        {f.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Students List / Table */}
+              {students.length === 0 ? (
+                <div className="py-10 text-center text-xs text-ink/60">
+                  No students added yet.
+                </div>
+              ) : filteredStudents.length === 0 ? (
+                <div className="py-10 text-center text-xs text-ink/60">
+                  No students matching &ldquo;{studentSearch || groupFilter}&rdquo;.
+                </div>
+              ) : (
+                <>
+                  {/* MOBILE LIST (< 768px): Compact rows with initials/avatar, full wrapped name, group, and 44x44 WhatsApp icon */}
+                  <div className="divide-y divide-line border-y border-line bg-white md:hidden">
+                    {filteredStudents.map((s) => {
+                      const waUrl = getWhatsAppUrl(
+                        s.phone,
+                        formatWhatsAppTemplate(whatsAppTemplate, s.full_name)
+                      )
+                      return (
+                        <div
+                          key={s.id}
+                          onClick={() => onSelectStudent?.(s)}
+                          className="flex cursor-pointer items-center justify-between gap-3 py-3 px-1 transition-colors active:bg-mist/50"
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <StudentAvatar
+                              name={s.full_name}
+                              photoPath={s.photo_path}
+                              photoUrl={photoUrlMap.get(s.photo_path)}
+                              size="sm"
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="font-bold text-ink text-sm leading-snug break-words">
                                 {s.full_name}
                               </p>
-                              <GroupBadge group={s.student_groups} size="xs" />
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink/60">
-                              {s.matric_no ? (
-                                <span className="font-semibold text-brand">
-                                  {s.matric_no}
-                                </span>
-                              ) : (
-                                <span className="italic text-ink/40">No matric number</span>
-                              )}
-                              {s.detail && <span className="text-ink/30">·</span>}
-                              {s.detail && <span>{s.detail}</span>}
-                              {s.created_at && (
-                                <span className="sm:hidden text-ink/45">
-                                  · Added {formatAddedDate(s.created_at)}
-                                </span>
-                              )}
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {s.student_groups && <GroupBadge group={s.student_groups} size="xs" />}
+                                {s.matric_no && (
+                                  <span className="text-xs font-semibold text-brand">
+                                    {s.matric_no}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        {/* Date Added Column (Desktop) */}
-                        <div className="hidden sm:block sm:col-span-2 text-xs font-semibold text-ink/65">
-                          {formatAddedDate(s.created_at)}
-                        </div>
-
-                        <div className="flex items-center justify-end gap-2 sm:col-span-4">
-                          {getWhatsAppUrl(s.phone) && (
+                          {waUrl && (
                             <a
-                              href={getWhatsAppUrl(s.phone)}
+                              href={waUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              title={`WhatsApp DM: ${s.phone}`}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 transition-colors shrink-0"
+                              aria-label={`Message ${s.full_name} on WhatsApp`}
+                              className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-50 transition-colors"
                             >
-                              <WhatsAppIcon className="h-3.5 w-3.5" />
-                              <span className="hidden sm:inline">{s.phone}</span>
-                              <span className="sm:hidden">WhatsApp</span>
+                              <WhatsAppIcon className="h-5 w-5" />
                             </a>
                           )}
-                          {isPrincipal && (
-                            <button
-                              type="button"
-                              title="Delete student"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setDeleteStudentTarget(s)
-                              }}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white text-ink/40 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
-                            >
-                              <TrashIcon className="h-4 w-4" />
-                            </button>
-                          )}
-                          <ChevronRightIcon className="h-4 w-4 shrink-0 text-ink/30 group-hover:text-brand" />
                         </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
-                )}
-              </section>
+
+                  {/* TABLET & DESKTOP TABLE (>= 768px): Name, Matric number, Group, WhatsApp */}
+                  <div className="hidden md:block overflow-x-auto border border-line rounded-xl bg-white">
+                    <table className="w-full text-left text-sm">
+                      <thead className="border-b border-line bg-mist/50 text-xs font-bold uppercase tracking-wider text-ink/60">
+                        <tr>
+                          <th className="px-4 py-3">Name</th>
+                          <th className="px-4 py-3">Matric number</th>
+                          <th className="px-4 py-3">Group</th>
+                          <th className="px-4 py-3 text-right">WhatsApp</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {filteredStudents.map((s) => {
+                          const waUrl = getWhatsAppUrl(
+                            s.phone,
+                            formatWhatsAppTemplate(whatsAppTemplate, s.full_name)
+                          )
+                          return (
+                            <tr
+                              key={s.id}
+                              onClick={() => onSelectStudent?.(s)}
+                              className="cursor-pointer transition-colors hover:bg-mist/40"
+                            >
+                              <td className="px-4 py-3">
+                                <div className="flex items-center gap-3">
+                                  <StudentAvatar
+                                    name={s.full_name}
+                                    photoPath={s.photo_path}
+                                    photoUrl={photoUrlMap.get(s.photo_path)}
+                                    size="sm"
+                                  />
+                                  <span className="font-bold text-ink leading-snug break-words">
+                                    {s.full_name}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-4 py-3 text-xs font-semibold text-brand">
+                                {s.matric_no || ''}
+                              </td>
+                              <td className="px-4 py-3">
+                                {s.student_groups ? (
+                                  <GroupBadge group={s.student_groups} size="xs" />
+                                ) : (
+                                  <span className="text-xs text-ink/40">—</span>
+                                )}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {waUrl ? (
+                                  <a
+                                    href={waUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex min-h-[44px] items-center justify-end gap-1.5 rounded-lg px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors"
+                                  >
+                                    <WhatsAppIcon className="h-4 w-4" />
+                                    <span>{s.phone}</span>
+                                  </a>
+                                ) : (
+                                  <span className="text-xs text-ink/35">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -2319,6 +2372,120 @@ export default function Home({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* WHATSAPP MESSAGE TEMPLATE MODAL (Principal only)               */}
+      {/* ============================================================== */}
+      {showTemplateModal && isPrincipal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-xs"
+          onClick={() => !savingTemplate && setShowTemplateModal(false)}
+        >
+          <form
+            onSubmit={handleSaveTemplate}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-7 border border-line space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <div className="flex items-center gap-2 text-emerald-700">
+                <WhatsAppIcon className="h-5 w-5" />
+                <h3 className="text-lg font-black text-ink">WhatsApp Message Template</h3>
+              </div>
+              <button
+                type="button"
+                disabled={savingTemplate}
+                onClick={() => setShowTemplateModal(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-mist text-ink/60 hover:text-ink cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-ink/65 leading-relaxed">
+              Customize the default message prefilled when you or a teacher clicks a student&apos;s WhatsApp button. Leave it empty to open a blank WhatsApp DM.
+            </p>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold text-ink/80" htmlFor="wa-template-input">
+                  Default Message (Optional)
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTemplateDraft((prev) =>
+                      prev.includes('{{first_name}}')
+                        ? prev
+                        : `${prev}${prev && !prev.endsWith(' ') ? ' ' : ''}{{first_name}}`
+                    )
+                  }
+                  className="rounded-md bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand hover:bg-brand/15 cursor-pointer"
+                >
+                  + Insert {'{{first_name}}'}
+                </button>
+              </div>
+              <textarea
+                id="wa-template-input"
+                rows={4}
+                value={templateDraft}
+                onChange={(e) => setTemplateDraft(e.target.value)}
+                placeholder="Hi {{first_name}}, just informing you that class holds today. We hope to see you there!"
+                className="w-full rounded-xl border border-line bg-white p-3 text-sm font-medium text-ink focus:border-brand focus:outline-hidden"
+              />
+            </div>
+
+            {/* Live Preview */}
+            <div className="rounded-xl border border-line bg-mist/40 p-3.5 space-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-ink/50">
+                Live Preview (e.g. Rachael)
+              </p>
+              <p className="text-xs font-medium text-ink/85 whitespace-pre-wrap">
+                {templateDraft.trim()
+                  ? formatWhatsAppTemplate(templateDraft, 'Rachael Peace')
+                  : 'No template configured — WhatsApp links will open an empty chat.'}
+              </p>
+            </div>
+
+            {templateError && <p className="text-xs font-bold text-rose-600">{templateError}</p>}
+            {templateFeedback && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                <CheckCircleIcon className="h-4 w-4" />
+                <span>{templateFeedback}</span>
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="submit"
+                disabled={savingTemplate}
+                className="flex-1 min-h-[42px] rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+              >
+                {savingTemplate ? 'Saving…' : 'Save Template'}
+              </button>
+              {templateDraft.trim() && (
+                <button
+                  type="button"
+                  disabled={savingTemplate}
+                  onClick={() => setTemplateDraft('')}
+                  className="min-h-[42px] rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={savingTemplate}
+                onClick={() => setShowTemplateModal(false)}
+                className="min-h-[42px] rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

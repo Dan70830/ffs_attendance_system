@@ -94,18 +94,30 @@ export default function App() {
 
         let myAssignedCount = 0
         if (profile?.id) {
-          const { data: myGroup } = await supabase
-            .from('student_groups')
-            .select('id')
-            .eq('lead_teacher_id', profile.id)
-            .eq('active', true)
-            .maybeSingle()
+          const [supRes, leadRes] = await Promise.all([
+            supabase
+              .from('group_supervisors')
+              .select('group_id')
+              .eq('teacher_id', profile.id),
+            supabase
+              .from('student_groups')
+              .select('id')
+              .eq('lead_teacher_id', profile.id)
+              .eq('active', true),
+          ])
 
-          if (myGroup) {
+          const myGroupIds = Array.from(
+            new Set([
+              ...(supRes.data || []).map((r) => r.group_id),
+              ...(leadRes.data || []).map((g) => g.id),
+            ])
+          )
+
+          if (myGroupIds.length > 0) {
             const { count: stCount } = await supabase
               .from('students')
               .select('id', { count: 'exact', head: true })
-              .eq('group_id', myGroup.id)
+              .in('group_id', myGroupIds)
               .eq('active', true)
             myAssignedCount = stCount || 0
           }

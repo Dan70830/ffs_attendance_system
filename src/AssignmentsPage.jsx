@@ -14,7 +14,7 @@ import {
 import GroupBadge from './GroupBadge'
 import StudentAvatar from './StudentAvatar'
 import { resolveStudentPhotoUrls } from './photoUtils'
-import { getWhatsAppUrl } from './whatsapp'
+import { getWhatsAppUrl, fetchWhatsAppTemplate, formatWhatsAppTemplate } from './whatsapp'
 
 function formatDate(dateStr) {
   if (!dateStr) return ''
@@ -41,6 +41,7 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
   const [assignments, setAssignments] = useState([])
   const [students, setStudents] = useState([])
   const [photoUrlMap, setPhotoUrlMap] = useState(new Map())
+  const [whatsAppTemplate, setWhatsAppTemplate] = useState('')
   const [loading, setLoading] = useState(true)
   const [tableMissing, setTableMissing] = useState(false)
 
@@ -129,6 +130,16 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
       setLoading(false)
     })
 
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let mounted = true
+    fetchWhatsAppTemplate().then((tpl) => {
+      if (mounted) setWhatsAppTemplate(tpl)
+    })
     return () => {
       mounted = false
     }
@@ -638,7 +649,10 @@ export default function AssignmentsPage({ profile, onBack, onOpenKiosk }) {
                     <div className="flex items-center gap-2 shrink-0">
                       {getWhatsAppUrl(st.phone) && (
                         <a
-                          href={getWhatsAppUrl(st.phone)}
+                          href={getWhatsAppUrl(
+                            st.phone,
+                            formatWhatsAppTemplate(whatsAppTemplate, st.full_name)
+                          )}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"

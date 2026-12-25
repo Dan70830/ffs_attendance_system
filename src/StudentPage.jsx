@@ -8,7 +8,7 @@ import {
   invalidateCachedPhotoUrl,
   resolveStudentPhotoUrls,
 } from './photoUtils'
-import { getWhatsAppUrl } from './whatsapp'
+import { getWhatsAppUrl, fetchWhatsAppTemplate, formatWhatsAppTemplate } from './whatsapp'
 
 function formatDate(dateStr, timestamp) {
   const d = dateStr ? new Date(`${dateStr}T12:00:00`) : new Date(timestamp)
@@ -51,6 +51,15 @@ export default function StudentPage({ studentId, onBack, profile }) {
   const [photoUrl, setPhotoUrl] = useState(null)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [showFullPhoto, setShowFullPhoto] = useState(false)
+  const [whatsAppTemplate, setWhatsAppTemplate] = useState('')
+
+  // Supervisor Absence Notes & Catch-Up Verifications
+  const [followups, setFollowups] = useState([])
+  const [mySupervisorLabel, setMySupervisorLabel] = useState('')
+  const [followupType, setFollowupType] = useState('absence_note') // 'absence_note' | 'catch_up_verified'
+  const [followupEventId, setFollowupEventId] = useState('')
+  const [followupNote, setFollowupNote] = useState('')
+  const [savingFollowup, setSavingFollowup] = useState(false)
 
   async function handleDeleteStudent() {
     setDeleting(true)
@@ -119,8 +128,8 @@ export default function StudentPage({ studentId, onBack, profile }) {
         }
       }
 
-      // Fetch attendance history and all sessions so we can show Present vs Missed
-      const [{ data: aData }, { data: eData }] = await Promise.all([
+      // Fetch attendance history, all sessions, and supervisor follow-ups
+      const [{ data: aData }, { data: eData }, { data: fData }] = await Promise.all([
         supabase
           .from('attendance')
           .select('id, created_at, attendance_date, event_id, events(title, event_date)')
@@ -131,18 +140,47 @@ export default function StudentPage({ studentId, onBack, profile }) {
           .select('id, title, event_date, status, created_at')
           .order('event_date', { ascending: false })
           .order('created_at', { ascending: false }),
+        supabase
+          .from('student_followups')
+          .select('id, action_type, note, supervisor_label, created_at, performer:performed_by(full_name), event:event_id(title)')
+          .eq('student_id', studentId)
+          .order('created_at', { ascending: false }),
       ])
+
+      if (sData?.group_id && profile?.id) {
+        const { data: supRow } = await supabase
+          .from('group_supervisors')
+          .select('supervisor_number')
+          .eq('group_id', sData.group_id)
+          .eq('teacher_id', profile.id)
+          .maybeSingle()
+        if (mounted) {
+          setMySupervisorLabel(
+            supRow
+              ? `Supervisor ${supRow.supervisor_number}`
+              : profile?.role === 'principal'
+              ? 'Principal'
+              : 'Teacher'
+          )
+        }
+      } else if (mounted) {
+        setMySupervisorLabel(profile?.role === 'principal' ? 'Principal' : 'Teacher')
+      }
 
       if (!mounted) return
 
       setHistory(aData || [])
       setAllEvents(eData || [])
+      setFollowups(fData || [])
       setLoading(false)
     }
 
     if (studentId) {
       loadData()
     }
+    fetchWhatsAppTemplate().then((tpl) => {
+      if (mounted) setWhatsAppTemplate(tpl)
+    })
 
     return () => {
       mounted = false
@@ -193,6 +231,39 @@ export default function StudentPage({ studentId, onBack, profile }) {
       setError('Could not process image: ' + err.message)
     } finally {
       setUploadingPhoto(false)
+    }
+  }
+
+  async function handleAddFollowup(e) {
+    e.preventDefault()
+    if (!followupNote.trim() && followupType === 'absence_note') return
+    setSavingFollowup(true)
+
+    const { data, error: fErr } = await supabase
+      .from('student_followups')
+      .insert({
+        student_id: studentId,
+        event_id: followupEventId || null,
+        group_id: student?.group_id || null,
+        action_type: followupType,
+        note: followupNote.trim() || (followupType === 'catch_up_verified' ? 'Catch-up verified' : null),
+        performed_by: profile?.id || null,
+        supervisor_label: mySupervisorLabel || (profile?.role === 'principal' ? 'Principal' : 'Teacher'),
+      })
+      .select('id, action_type, note, supervisor_label, created_at, performer:performed_by(full_name), event:event_id(title)')
+      .single()
+
+    setSavingFollowup(false)
+    if (fErr) {
+      setError(
+        fErr.code === 'PGRST205'
+          ? 'Please run supabase/migrations/16_group_supervisors.sql in Supabase SQL Editor.'
+          : fErr.message
+      )
+    } else if (data) {
+      setFollowups((prev) => [data, ...prev])
+      setFollowupNote('')
+      setFollowupEventId('')
     }
   }
 
@@ -354,6 +425,17 @@ export default function StudentPage({ studentId, onBack, profile }) {
                       <span className="italic text-ink/50">No matric number yet</span>
                     )}
                     {student.detail && ` · ${student.detail}`}
+                    {student.created_at && (
+                      <span className="text-ink/50">
+                        {' · Added '}
+                        {new Date(student.created_at).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          timeZone: 'Africa/Lagos',
+                        })}
+                      </span>
+                    )}
                   </p>
                 </div>
               </div>
@@ -361,7 +443,10 @@ export default function StudentPage({ studentId, onBack, profile }) {
               <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                 {getWhatsAppUrl(student.phone) && (
                   <a
-                    href={getWhatsAppUrl(student.phone)}
+                    href={getWhatsAppUrl(
+                      student.phone,
+                      formatWhatsAppTemplate(whatsAppTemplate, student.full_name)
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
@@ -605,6 +690,127 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </section>
               )
             })()}
+
+            {/* Supervisor Absence Notes & Catch-Up Verification (Accountability Log) */}
+            <section className="rounded-xl border border-line bg-white p-5 shadow-2xs sm:p-7 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold sm:text-xl text-ink">
+                    Supervisor Notes &amp; Catch-Ups
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink/60">
+                    Add absence notes or verify catch-ups. Every action records which supervisor performed it.
+                  </p>
+                </div>
+                {mySupervisorLabel && (
+                  <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+                    Acting as: {mySupervisorLabel}
+                  </span>
+                )}
+              </div>
+
+              <form onSubmit={handleAddFollowup} className="rounded-xl border border-line bg-mist/30 p-4 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-ink/70" htmlFor="followup-type">
+                      Action Type
+                    </label>
+                    <select
+                      id="followup-type"
+                      value={followupType}
+                      onChange={(e) => setFollowupType(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-bold text-ink focus:border-brand"
+                    >
+                      <option value="absence_note">Absence Note</option>
+                      <option value="catch_up_verified">Verify Catch-Up</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-ink/70" htmlFor="followup-event">
+                      Related Class Session (optional)
+                    </label>
+                    <select
+                      id="followup-event"
+                      value={followupEventId}
+                      onChange={(e) => setFollowupEventId(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink focus:border-brand"
+                    >
+                      <option value="">General / Not tied to a session</option>
+                      {allEvents.map((ev) => (
+                        <option key={ev.id} value={ev.id}>
+                          {ev.title} ({ev.event_date})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-ink/70" htmlFor="followup-note">
+                    Note / Details
+                  </label>
+                  <textarea
+                    id="followup-note"
+                    rows={2}
+                    value={followupNote}
+                    onChange={(e) => setFollowupNote(e.target.value)}
+                    placeholder={
+                      followupType === 'catch_up_verified'
+                        ? 'e.g. Verified catch-up notes and assignment for missed class.'
+                        : 'e.g. Contacted student/parent; travelling this weekend.'
+                    }
+                    className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium text-ink focus:border-brand"
+                  />
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={savingFollowup || (followupType === 'absence_note' && !followupNote.trim())}
+                    className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+                  >
+                    {savingFollowup
+                      ? 'Recording…'
+                      : followupType === 'catch_up_verified'
+                      ? 'Record Catch-Up Verification'
+                      : 'Save Absence Note'}
+                  </button>
+                </div>
+              </form>
+
+              {followups.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-line bg-mist/40 p-5 text-center text-xs text-ink/55">
+                  No absence notes or catch-up verifications recorded yet.
+                </p>
+              ) : (
+                <ul className="divide-y divide-line border-t border-line">
+                  {followups.map((f) => (
+                    <li key={f.id} className="py-3.5 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                            f.action_type === 'catch_up_verified'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-amber-50 border-amber-200 text-amber-800'
+                          }`}
+                        >
+                          {f.action_type === 'catch_up_verified' ? 'Catch-Up Verified' : 'Absence Note'}
+                        </span>
+                        <span className="text-[11px] font-semibold text-ink/55">
+                          {f.supervisor_label ? `${f.supervisor_label} · ` : ''}
+                          {f.performer?.full_name || 'Supervisor'} · {formatDate(null, f.created_at)}
+                        </span>
+                      </div>
+                      {f.event?.title && (
+                        <p className="text-[11px] font-bold text-brand">Session: {f.event.title}</p>
+                      )}
+                      {f.note && <p className="text-xs text-ink/80">{f.note}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         )}
       </div>

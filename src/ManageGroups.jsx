@@ -53,6 +53,10 @@ export default function ManageGroups({ profile, onBack }) {
   // Delete confirmation modal state
   const [deleteModalGroup, setDeleteModalGroup] = useState(null)
 
+  // Assign supervisor modal state (+ Assign button on group card)
+  const [assignModalGroup, setAssignModalGroup] = useState(null)
+  const [assignTeacherId, setAssignTeacherId] = useState('')
+
   function showMessage(msg) {
     setFeedback(msg)
     setTimeout(() => setFeedback(''), 4000)
@@ -62,7 +66,7 @@ export default function ManageGroups({ profile, onBack }) {
     const [groupsRes, studentsRes, teachersRes] = await Promise.all([
       supabase
         .from('student_groups')
-        .select('*, lead_teacher:lead_teacher_id(id, full_name, email)')
+        .select('*, lead_teacher:lead_teacher_id(id, full_name, email), group_supervisors(id, teacher_id, supervisor_number, teacher:teacher_id(id, full_name, email, role))')
         .eq('active', true)
         .order('name'),
       supabase
@@ -77,7 +81,16 @@ export default function ManageGroups({ profile, onBack }) {
         .order('full_name'),
     ])
 
-    if (groupsRes.data) setGroups(groupsRes.data)
+    if (groupsRes.data) {
+      setGroups(groupsRes.data)
+    } else if (groupsRes.error) {
+      const { data: fb } = await supabase
+        .from('student_groups')
+        .select('*, lead_teacher:lead_teacher_id(id, full_name, email)')
+        .eq('active', true)
+        .order('name')
+      if (fb) setGroups(fb)
+    }
     if (studentsRes.data) setStudents(studentsRes.data)
     if (teachersRes.data) setTeachers(teachersRes.data)
     setLoading(false)
@@ -88,7 +101,7 @@ export default function ManageGroups({ profile, onBack }) {
     Promise.all([
       supabase
         .from('student_groups')
-        .select('*, lead_teacher:lead_teacher_id(id, full_name, email)')
+        .select('*, lead_teacher:lead_teacher_id(id, full_name, email), group_supervisors(id, teacher_id, supervisor_number, teacher:teacher_id(id, full_name, email, role))')
         .eq('active', true)
         .order('name'),
       supabase
@@ -103,7 +116,18 @@ export default function ManageGroups({ profile, onBack }) {
         .order('full_name'),
     ]).then(([groupsRes, studentsRes, teachersRes]) => {
       if (!mounted) return
-      if (groupsRes.data) setGroups(groupsRes.data)
+      if (groupsRes.data) {
+        setGroups(groupsRes.data)
+      } else if (groupsRes.error) {
+        supabase
+          .from('student_groups')
+          .select('*, lead_teacher:lead_teacher_id(id, full_name, email)')
+          .eq('active', true)
+          .order('name')
+          .then(({ data: fb }) => {
+            if (mounted && fb) setGroups(fb)
+          })
+      }
       if (studentsRes.data) setStudents(studentsRes.data)
       if (teachersRes.data) setTeachers(teachersRes.data)
       setLoading(false)
@@ -197,6 +221,64 @@ export default function ManageGroups({ profile, onBack }) {
         setGroupModal(null)
         loadAllData()
       }
+    }
+  }
+
+  async function handleAddSupervisor(e) {
+    e.preventDefault()
+    if (!assignModalGroup || !assignTeacherId) return
+
+    const existing = assignModalGroup.group_supervisors || []
+    if (existing.some((s) => s.teacher_id === assignTeacherId)) {
+      showMessage('This teacher is already assigned to this group.')
+      return
+    }
+
+    const nextNumber =
+      existing.length > 0
+        ? Math.max(...existing.map((s) => s.supervisor_number || 1)) + 1
+        : 1
+
+    setActionBusy(true)
+    const { error } = await supabase.from('group_supervisors').insert({
+      group_id: assignModalGroup.id,
+      teacher_id: assignTeacherId,
+      supervisor_number: nextNumber,
+      assigned_by: profile?.id || null,
+    })
+
+    // Also keep lead_teacher_id synced if this is Supervisor 1
+    if (!error && nextNumber === 1) {
+      await supabase
+        .from('student_groups')
+        .update({ lead_teacher_id: assignTeacherId })
+        .eq('id', assignModalGroup.id)
+    }
+
+    setActionBusy(false)
+    if (error) {
+      showMessage(
+        error.code === 'PGRST205'
+          ? 'Please run supabase/migrations/16_group_supervisors.sql in Supabase SQL Editor.'
+          : 'Could not assign supervisor: ' + error.message
+      )
+    } else {
+      showMessage(`Assigned as Supervisor ${nextNumber} to ${assignModalGroup.name}.`)
+      setAssignModalGroup(null)
+      setAssignTeacherId('')
+      loadAllData()
+    }
+  }
+
+  async function handleRemoveSupervisor(group, sup) {
+    setActionBusy(true)
+    const { error } = await supabase.from('group_supervisors').delete().eq('id', sup.id)
+    setActionBusy(false)
+    if (error) {
+      showMessage('Could not remove supervisor: ' + error.message)
+    } else {
+      showMessage(`Removed ${sup.teacher?.full_name || 'supervisor'} from ${group.name}.`)
+      loadAllData()
     }
   }
 
@@ -393,10 +475,14 @@ export default function ManageGroups({ profile, onBack }) {
           </div>
           <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
             <p className="text-xs font-semibold text-ink/65">
-              Lead teachers
+              Assigned supervisors
             </p>
             <p className="mt-1 text-2xl font-black text-ink">
-              {new Set(groups.map((g) => g.lead_teacher_id).filter(Boolean)).size}
+              {new Set(
+                groups.flatMap((g) =>
+                  (g.group_supervisors || []).map((s) => s.teacher_id)
+                )
+              ).size || new Set(groups.map((g) => g.lead_teacher_id).filter(Boolean)).size}
             </p>
           </div>
         </div>
@@ -451,17 +537,88 @@ export default function ManageGroups({ profile, onBack }) {
                       )}
                     </div>
 
-                    {/* Lead Teacher */}
-                    <div className="rounded-lg border border-line/60 bg-mist/40 p-2.5 text-xs">
-                      <span className="text-[11px] font-semibold text-ink/50 block">
-                        Lead teacher
-                      </span>
-                      <p className="mt-0.5 font-bold text-ink truncate">
-                        {g.lead_teacher?.full_name || (
-                          <span className="italic text-ink/40 font-normal">No lead teacher assigned</span>
-                        )}
-                      </p>
-                    </div>
+                    {/* Assigned Supervisors (clean multi-supervisor UI) */}
+                    {(() => {
+                      const sups =
+                        (g.group_supervisors || []).length > 0
+                          ? [...g.group_supervisors].sort(
+                              (a, b) => (a.supervisor_number || 1) - (b.supervisor_number || 1)
+                            )
+                          : g.lead_teacher?.full_name
+                          ? [
+                              {
+                                id: `lead-${g.id}`,
+                                teacher_id: g.lead_teacher_id,
+                                supervisor_number: 1,
+                                teacher: g.lead_teacher,
+                                isLegacyLead: true,
+                              },
+                            ]
+                          : []
+
+                      return (
+                        <div className="rounded-xl border border-line/70 bg-mist/30 p-3 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-ink">
+                                Assigned supervisors
+                              </span>
+                              {sups.length > 0 && (
+                                <span className="rounded-full bg-white border border-line px-2 py-0.5 text-[10px] font-bold text-ink/65">
+                                  {sups.length}
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAssignTeacherId('')
+                                setAssignModalGroup(g)
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] font-bold text-brand hover:bg-brand hover:text-white hover:border-brand transition-colors cursor-pointer"
+                            >
+                              <PlusIcon className="h-3 w-3" />
+                              <span>Assign</span>
+                            </button>
+                          </div>
+
+                          {sups.length === 0 ? (
+                            <p className="text-[11px] italic text-ink/45 py-1">
+                              No supervisors assigned yet
+                            </p>
+                          ) : (
+                            <ul className="space-y-1.5">
+                              {sups.map((sup) => (
+                                <li
+                                  key={sup.id}
+                                  className="flex items-center justify-between gap-2 rounded-lg bg-white border border-line/60 px-2.5 py-1.5"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-bold text-ink truncate">
+                                      {sup.teacher?.full_name || 'Teacher'}
+                                    </p>
+                                    <p className="text-[10px] font-semibold text-brand">
+                                      Supervisor {sup.supervisor_number}
+                                    </p>
+                                  </div>
+                                  {!sup.isLegacyLead && (
+                                    <button
+                                      type="button"
+                                      disabled={actionBusy}
+                                      onClick={() => handleRemoveSupervisor(g, sup)}
+                                      title="Remove supervisor"
+                                      className="rounded p-1 text-ink/40 hover:bg-rose-50 hover:text-rose-600 cursor-pointer transition-colors"
+                                    >
+                                      <XIcon className="h-3.5 w-3.5" />
+                                    </button>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )
+                    })()}
                   </div>
 
                   {/* Actions Row */}
@@ -826,6 +983,82 @@ export default function ManageGroups({ profile, onBack }) {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ASSIGN SUPERVISOR MODAL */}
+      {assignModalGroup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-xs"
+          onClick={() => !actionBusy && setAssignModalGroup(null)}
+        >
+          <form
+            onSubmit={handleAddSupervisor}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <div>
+                <h3 className="text-lg font-black text-ink">Assign Supervisor</h3>
+                <p className="text-xs text-ink/60">
+                  Add a teacher to <strong>{assignModalGroup.name}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAssignModalGroup(null)}
+                className="rounded-lg p-1.5 text-ink/40 hover:bg-mist hover:text-ink cursor-pointer"
+              >
+                <XIcon className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-ink/75" htmlFor="assign-sup-select">
+                Select Teacher *
+              </label>
+              <select
+                id="assign-sup-select"
+                required
+                value={assignTeacherId}
+                onChange={(e) => setAssignTeacherId(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink focus:border-brand"
+              >
+                <option value="">Choose a teacher…</option>
+                {teachers
+                  .filter(
+                    (t) =>
+                      !(assignModalGroup.group_supervisors || []).some(
+                        (s) => s.teacher_id === t.id
+                      )
+                  )
+                  .map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.full_name} ({t.role})
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setAssignModalGroup(null)}
+                className="rounded-lg border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={actionBusy || !assignTeacherId}
+                className="rounded-lg bg-brand px-5 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+              >
+                {actionBusy ? 'Assigning…' : 'Assign Supervisor'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
