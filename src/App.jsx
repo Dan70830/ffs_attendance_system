@@ -186,7 +186,7 @@ export default function App() {
         <div className="w-full max-w-sm rounded-xl border border-line bg-white p-6 shadow-sm">
           <h2 className="text-xl font-medium text-ink">Profile not found</h2>
           <p className="mt-2 text-sm text-ink/70">
-            We could not find a profile record for this account.
+            No profile found for this account.
           </p>
           <div className="mt-6 flex flex-col gap-2">
             <button

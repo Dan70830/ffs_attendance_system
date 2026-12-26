@@ -59,7 +59,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
       setActionBusy(false)
     } else if (!data || data.length === 0) {
       setErrorMsg(
-        'Session was not deleted in the database (permission blocked). Please ensure supabase/migrations/05_production_security_hardening.sql has been applied.'
+        'Couldn\u2019t delete the session\u2014permission was blocked. Check that supabase/migrations/05_production_security_hardening.sql has been applied.'
       )
       setActionBusy(false)
     } else {
@@ -257,7 +257,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
           <div className="rounded-xl border border-line bg-white p-8 text-center">
             <h2 className="text-xl font-medium text-ink">Event not found</h2>
             <p className="mt-2 text-sm text-ink/70">
-              The requested event could not be found.
+              We couldn&apos;t find that event.
             </p>
             <button
               onClick={onBack}

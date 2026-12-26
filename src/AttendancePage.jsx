@@ -66,7 +66,7 @@ export default function AttendancePage({
         alert('Could not delete session: ' + error.message)
       } else if (!data || data.length === 0) {
         alert(
-          'Session was not deleted in the database (permission blocked). Please ensure the Principal delete policy in supabase/migrations/05_production_security_hardening.sql has been applied in your Supabase SQL Editor.'
+          'Couldn\u2019t delete the session\u2014permission was blocked. Check that the Principal delete policy in supabase/migrations/05_production_security_hardening.sql has been applied in your Supabase SQL Editor.'
         )
       } else {
         setEvents((prev) => prev.filter((e) => e.id !== evt.id))
@@ -94,7 +94,7 @@ export default function AttendancePage({
         alert('Could not clear sessions: ' + error.message)
       } else if (hadEvents && (!data || data.length === 0)) {
         alert(
-          'Sessions were not deleted in the database (permission blocked). Please ensure the Principal delete policy in supabase/migrations/05_production_security_hardening.sql has been applied in your Supabase SQL Editor.'
+          'Couldn\u2019t delete the sessions\u2014permission was blocked. Check that the Principal delete policy in supabase/migrations/05_production_security_hardening.sql has been applied in your Supabase SQL Editor.'
         )
       } else {
         setEvents([])
@@ -394,7 +394,7 @@ export default function AttendancePage({
             <p className="text-xs text-ink/60">
               {searchQuery
                 ? `No sessions matching "${searchQuery}".`
-                : 'No sessions recorded under this filter.'}
+                : 'No sessions match this filter.'}
             </p>
             <button
               type="button"

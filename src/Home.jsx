@@ -624,7 +624,7 @@ export default function Home({
         <div className="rounded-xl border border-sun bg-sun/15 p-4 text-xs font-medium text-ink">
           <p className="text-sm font-medium">Database setup required:</p>
           <p className="mt-1 text-ink/80">
-            The events table has not been created yet in your Supabase database. Please execute the SQL migrations in your Supabase SQL editor.
+            The events table is missing. Run the SQL migrations in your Supabase SQL editor to continue.
           </p>
         </div>
       )}
@@ -943,10 +943,10 @@ export default function Home({
                           <BookOpenIcon className="h-5 w-5" />
                         </div>
                         <p className="text-xs font-medium text-ink/70">
-                          No sessions scheduled for today yet.
+                          No sessions scheduled for today.
                         </p>
                         <p className="text-[11px] text-ink/50">
-                          Create a session to begin taking student attendance.
+                          Create one to start taking attendance.
                         </p>
                       </div>
                     ) : (
