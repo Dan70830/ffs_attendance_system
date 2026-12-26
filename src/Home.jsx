@@ -29,6 +29,7 @@ import {
   fetchWhatsAppTemplate,
   formatWhatsAppTemplate,
   saveWhatsAppTemplate,
+  getMissedClassesText,
 } from './whatsapp'
 
 function formatLagosDate(dateStr) {
@@ -1713,7 +1714,9 @@ export default function Home({
                                           <a
                                             href={getWhatsAppUrl(
                                               s.phone,
-                                              formatWhatsAppTemplate(whatsAppTemplate, s.full_name)
+                                              formatWhatsAppTemplate(whatsAppTemplate, s.full_name, {
+                                                missedClasses: getMissedClassesText(s.id, events),
+                                              })
                                             )}
                                             target="_blank"
                                             rel="noopener noreferrer"
@@ -1956,7 +1959,9 @@ export default function Home({
                     {filteredStudents.map((s) => {
                       const waUrl = getWhatsAppUrl(
                         s.phone,
-                        formatWhatsAppTemplate(whatsAppTemplate, s.full_name)
+                        formatWhatsAppTemplate(whatsAppTemplate, s.full_name, {
+                          missedClasses: getMissedClassesText(s.id, events),
+                        })
                       )
                       return (
                         <div
@@ -2018,7 +2023,9 @@ export default function Home({
                         {filteredStudents.map((s) => {
                           const waUrl = getWhatsAppUrl(
                             s.phone,
-                            formatWhatsAppTemplate(whatsAppTemplate, s.full_name)
+                            formatWhatsAppTemplate(whatsAppTemplate, s.full_name, {
+                              missedClasses: getMissedClassesText(s.id, events),
+                            })
                           )
                           return (
                             <tr
@@ -2403,19 +2410,34 @@ export default function Home({
                 <label className="text-xs font-medium text-ink/80" htmlFor="wa-template-input">
                   Default Message (Optional)
                 </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTemplateDraft((prev) =>
-                      prev.includes('{{first_name}}')
-                        ? prev
-                        : `${prev}${prev && !prev.endsWith(' ') ? ' ' : ''}{{first_name}}`
-                    )
-                  }
-                  className="rounded-md bg-brand/10 px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand/15 cursor-pointer"
-                >
-                  + Insert {'{{first_name}}'}
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTemplateDraft((prev) =>
+                        prev.includes('{{first_name}}')
+                          ? prev
+                          : `${prev}${prev && !prev.endsWith(' ') ? ' ' : ''}{{first_name}}`
+                      )
+                    }
+                    className="rounded-md bg-brand/10 px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand/15 cursor-pointer"
+                  >
+                    + Insert {'{{first_name}}'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTemplateDraft((prev) =>
+                        prev.includes('{{missed_classes}}')
+                          ? prev
+                          : `${prev}${prev && !prev.endsWith('\n') && !prev.endsWith(' ') ? '\n' : ''}{{missed_classes}}`
+                      )
+                    }
+                    className="rounded-md bg-brand/10 px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand/15 cursor-pointer"
+                  >
+                    + Insert {'{{missed_classes}}'}
+                  </button>
+                </div>
               </div>
               <textarea
                 id="wa-template-input"
@@ -2434,7 +2456,9 @@ export default function Home({
               </p>
               <p className="text-xs font-medium text-ink/85 whitespace-pre-wrap">
                 {templateDraft.trim()
-                  ? formatWhatsAppTemplate(templateDraft, 'Rachael Peace')
+                  ? formatWhatsAppTemplate(templateDraft, 'Rachael Peace', {
+                      missedClasses: ['Introductory Class', 'Salvation Class', 'Faith Class'],
+                    })
                   : 'No template configured — WhatsApp links will open an empty chat.'}
               </p>
             </div>

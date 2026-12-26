@@ -8,7 +8,12 @@ import {
   invalidateCachedPhotoUrl,
   resolveStudentPhotoUrls,
 } from './photoUtils'
-import { getWhatsAppUrl, fetchWhatsAppTemplate, formatWhatsAppTemplate } from './whatsapp'
+import {
+  getWhatsAppUrl,
+  fetchWhatsAppTemplate,
+  formatWhatsAppTemplate,
+  isStudentPrayerMeeting,
+} from './whatsapp'
 
 function formatDate(dateStr, timestamp) {
   const d = dateStr ? new Date(`${dateStr}T12:00:00`) : new Date(timestamp)
@@ -445,7 +450,23 @@ export default function StudentPage({ studentId, onBack, profile }) {
                   <a
                     href={getWhatsAppUrl(
                       student.phone,
-                      formatWhatsAppTemplate(whatsAppTemplate, student.full_name)
+                      formatWhatsAppTemplate(whatsAppTemplate, student.full_name, {
+                        missedClasses: (() => {
+                          const attendedIds = new Set(history.map((r) => r.event_id))
+                          const missed = allEvents
+                            .filter(
+                              (ev) =>
+                                ev.status !== 'scheduled' &&
+                                !attendedIds.has(ev.id) &&
+                                !isStudentPrayerMeeting(ev.title)
+                            )
+                            .sort((a, b) =>
+                              String(a.event_date || '').localeCompare(String(b.event_date || ''))
+                            )
+                            .map((ev) => ev.title || 'Class attendance')
+                          return missed.length > 0 ? missed : 'None'
+                        })(),
+                      })
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

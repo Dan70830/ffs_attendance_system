@@ -8,10 +8,39 @@ export function extractFirstName(fullName) {
   return String(fullName).trim().split(/\s+/)[0] || ''
 }
 
-export function formatWhatsAppTemplate(template, fullName) {
+export function isStudentPrayerMeeting(title) {
+  return /student\s+prayer\s+meeting/i.test(String(title || ''))
+}
+
+export function getMissedClassesText(studentId, events = []) {
+  if (!studentId || !Array.isArray(events) || events.length === 0) return ''
+
+  const missed = events
+    .filter((ev) => {
+      if (!ev || ev.status === 'scheduled') return false
+      if (isStudentPrayerMeeting(ev.title)) return false
+      const attendance = Array.isArray(ev.attendance) ? ev.attendance : []
+      return !attendance.some((a) => a.student_id === studentId)
+    })
+    .sort((a, b) => String(a.event_date || '').localeCompare(String(b.event_date || '')))
+
+  if (missed.length === 0) return 'None'
+  return missed.map((ev, idx) => `${idx + 1}. ${ev.title || 'Class attendance'}`).join('\n')
+}
+
+export function formatWhatsAppTemplate(template, fullName, options = {}) {
   if (!template || !String(template).trim()) return ''
   const firstName = extractFirstName(fullName)
-  return String(template).replace(/\{\{\s*first_name\s*\}\}/gi, firstName)
+  const missedClasses =
+    typeof options.missedClasses === 'string'
+      ? options.missedClasses
+      : Array.isArray(options.missedClasses)
+        ? options.missedClasses.map((t, i) => `${i + 1}. ${t}`).join('\n')
+        : ''
+
+  return String(template)
+    .replace(/\{\{\s*first_name\s*\}\}/gi, firstName)
+    .replace(/\{\{\s*missed_classes\s*\}\}/gi, missedClasses)
 }
 
 // Format a phone number into a clickable WhatsApp DM link (https://wa.me/...)
