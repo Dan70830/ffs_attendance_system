@@ -241,7 +241,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>Back to Dashboard</span>
@@ -250,18 +250,18 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
 
       <div className="space-y-6">
         {loading ? (
-          <div className="py-12 text-center text-sm font-semibold text-ink/60">
+          <div className="py-12 text-center text-sm font-medium text-ink/60">
             Loading event details…
           </div>
         ) : !event ? (
           <div className="rounded-xl border border-line bg-white p-8 text-center">
-            <h2 className="text-xl font-extrabold text-ink">Event not found</h2>
+            <h2 className="text-xl font-medium text-ink">Event not found</h2>
             <p className="mt-2 text-sm text-ink/70">
               The requested event could not be found.
             </p>
             <button
               onClick={onBack}
-              className="mt-6 min-h-[38px] rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+              className="mt-6 min-h-[38px] rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
             >
               Return to home
             </button>
@@ -273,20 +273,20 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-black text-ink sm:text-3xl">{event.title}</h1>
+                    <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{event.title}</h1>
                     {event.status === 'open' && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-3 py-1 text-xs font-bold text-ok">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-3 py-1 text-xs font-medium text-ok">
                         <span className="h-2 w-2 rounded-full bg-ok animate-pulse" />
                         Room open
                       </span>
                     )}
                     {event.status === 'scheduled' && (
-                      <span className="rounded-full bg-mist px-3 py-1 text-xs font-bold text-ink/70">
+                      <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-ink/70">
                         Scheduled
                       </span>
                     )}
                     {event.status === 'closed' && (
-                      <span className="rounded-full bg-mist px-3 py-1 text-xs font-bold text-ink/50">
+                      <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-ink/50">
                         Room closed
                       </span>
                     )}
@@ -298,12 +298,12 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
               </div>
 
               {errorMsg && (
-                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm font-bold text-red-700">
+                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-xs sm:text-sm font-medium text-red-700">
                   {errorMsg}
                 </div>
               )}
               {infoMsg && (
-                <div className="mt-4 rounded-xl border border-line bg-mist/60 p-4 text-xs sm:text-sm font-bold text-brand">
+                <div className="mt-4 rounded-xl border border-line bg-mist/60 p-4 text-xs sm:text-sm font-medium text-brand">
                   {infoMsg}
                 </div>
               )}
@@ -314,7 +314,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                   <>
                     <button
                       onClick={() => onOpenKiosk(event)}
-                      className="flex min-h-[48px] flex-1 items-center justify-center gap-2.5 rounded-lg bg-brand px-6 py-3.5 text-center text-sm font-extrabold text-white shadow-2xs transition-all hover:bg-brand-dark active:scale-[0.98] sm:text-base cursor-pointer"
+                      className="flex min-h-[48px] flex-1 items-center justify-center gap-2.5 rounded-lg bg-brand px-6 py-3.5 text-center text-sm font-medium text-white shadow-2xs transition-all hover:bg-brand-dark active:scale-[0.98] sm:text-base cursor-pointer"
                     >
                       <DoorOpenIcon className="h-5 w-5" /> Open check-in screen
                       <ArrowRightIcon className="h-4 w-4" />
@@ -324,12 +324,12 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                       <button
                         onClick={handleCloseRoom}
                         disabled={actionBusy}
-                        className="min-h-[48px] rounded-lg border border-line bg-white px-5 py-3.5 text-sm font-bold text-ink transition-colors hover:bg-mist active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                        className="min-h-[48px] rounded-lg border border-line bg-white px-5 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-mist active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                       >
                         {actionBusy ? 'Closing…' : 'Close room'}
                       </button>
                     ) : (
-                      <span className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-line bg-mist/40 px-4 py-3 text-xs font-semibold text-ink/60">
+                      <span className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-line bg-mist/40 px-4 py-3 text-xs font-medium text-ink/60">
                         Only the Principal can close this room
                       </span>
                     )}
@@ -339,7 +339,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                         type="button"
                         onClick={handleDeleteEvent}
                         disabled={actionBusy}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer transition-colors"
+                        className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer transition-colors"
                       >
                         <TrashIcon className="h-4 w-4 text-rose-600" />
                         <span>Delete session</span>
@@ -349,14 +349,14 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                 ) : (
                   <>
                     {event.status === 'closed' && !isPrincipal ? (
-                      <div className="flex min-h-[48px] flex-1 items-center justify-center rounded-lg border border-line bg-mist/40 px-5 py-3 text-xs sm:text-sm font-semibold text-ink/65">
+                      <div className="flex min-h-[48px] flex-1 items-center justify-center rounded-lg border border-line bg-mist/40 px-5 py-3 text-xs sm:text-sm font-medium text-ink/65">
                         This room is closed. Only the Principal can reopen it.
                       </div>
                     ) : (
                       <button
                         onClick={handleOpenRoom}
                         disabled={actionBusy}
-                        className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-2xs transition-all hover:bg-brand-dark active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                        className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-6 py-3.5 text-sm sm:text-base font-medium text-white shadow-2xs transition-all hover:bg-brand-dark active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                       >
                         <DoorOpenIcon className="h-5 w-5" />
                         {actionBusy
@@ -372,7 +372,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                         type="button"
                         onClick={handleDeleteEvent}
                         disabled={actionBusy}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer transition-colors"
+                        className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer transition-colors"
                       >
                         <TrashIcon className="h-4 w-4 text-rose-600" />
                         <span>Delete session</span>
@@ -387,12 +387,12 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
             <section className="rounded-xl border border-line bg-white p-5 shadow-2xs sm:p-6">
               <div className="flex items-baseline justify-between">
                 <div>
-                  <h2 className="text-xl font-extrabold text-ink">Students present</h2>
+                  <h2 className="text-xl font-medium text-ink">Students present</h2>
                   <p className="mt-0.5 text-xs text-ink/60">
                     Checked in through the kiosk for this event.
                   </p>
                 </div>
-                <span className="text-2xl font-extrabold text-brand">
+                <span className="text-2xl font-medium tabular-nums text-brand">
                   {attendance.length}
                 </span>
               </div>
@@ -423,12 +423,12 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                           />
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-bold text-ink">{st?.full_name}</p>
+                              <p className="font-medium text-ink">{st?.full_name}</p>
                               <GroupBadge group={record.student_groups || st?.student_groups} size="xs" />
                             </div>
                             <p className="text-xs text-ink/60">
                               {st?.matric_no ? (
-                                <span className="font-medium text-ink/80">{st.matric_no}</span>
+                                <span className="font-medium tabular-nums text-ink/80">{st.matric_no}</span>
                               ) : (
                                 <span className="italic text-ink/40">No matric number</span>
                               )}
@@ -439,7 +439,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                         </div>
                         <button
                           onClick={() => setUndoTarget(record)}
-                          className="flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold text-red hover:bg-red/10 transition-colors cursor-pointer"
+                          className="flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-red hover:bg-red/10 transition-colors cursor-pointer"
                         >
                           <UndoIcon className="h-3.5 w-3.5" /> Undo
                         </button>
@@ -470,7 +470,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                 <UndoIcon className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-ink">Undo Attendance</h3>
+                <h3 className="text-lg font-medium text-ink">Undo Attendance</h3>
                 <p className="text-xs text-ink/60">Confirm before removing this check-in record.</p>
               </div>
             </div>
@@ -485,7 +485,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                 type="button"
                 disabled={undoing}
                 onClick={() => setUndoTarget(null)}
-                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>
@@ -493,7 +493,7 @@ export default function EventPage({ eventId, onBack, onOpenKiosk, profile }) {
                 type="button"
                 disabled={undoing}
                 onClick={() => handleUndo(undoTarget)}
-                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
               >
                 {undoing ? 'Removing…' : 'Yes, Undo Attendance'}
               </button>

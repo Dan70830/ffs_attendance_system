@@ -215,7 +215,7 @@ export default function AttendancePage({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>Back to Dashboard</span>
@@ -226,7 +226,7 @@ export default function AttendancePage({
             <button
               type="button"
               onClick={() => setShowClearAllModal(true)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 shadow-2xs hover:bg-rose-100 transition-all cursor-pointer active:scale-95"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 shadow-2xs hover:bg-rose-100 transition-all cursor-pointer active:scale-95"
             >
               <TrashIcon className="h-4 w-4 text-rose-600" />
               <span>Clear all test sessions</span>
@@ -241,7 +241,7 @@ export default function AttendancePage({
               setSessionDate(today())
               setShowCreateModal(true)
             }}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
           >
             <PlusIcon className="h-4 w-4" />
             <span>Schedule session</span>
@@ -252,7 +252,7 @@ export default function AttendancePage({
       {/* Page Title & Operational Purpose */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-ink sm:text-3xl">
+          <h1 className="text-2xl font-semibold text-ink sm:text-3xl">
             Attendance Operations
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-ink/65">
@@ -261,7 +261,7 @@ export default function AttendancePage({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-3 py-1 text-xs font-bold text-brand">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-3 py-1 text-xs font-medium text-brand">
             <span className="h-2 w-2 rounded-full bg-brand" />
             {isPrincipal ? 'Principal Access' : 'Teacher Access'}
           </span>
@@ -280,16 +280,16 @@ export default function AttendancePage({
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-600" />
                 </span>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                <span className="text-xs font-medium uppercase tracking-wider text-emerald-800">
                   Live Attendance Room Open Now
                 </span>
               </div>
-              <h2 className="text-xl font-black text-ink sm:text-2xl">
+              <h2 className="text-xl font-medium text-ink sm:text-2xl">
                 {liveSession.title}
               </h2>
-              <p className="text-xs font-semibold text-emerald-800">
+              <p className="text-xs font-medium text-emerald-800">
                 {formatLagosDate(liveSession.event_date)} ·{' '}
-                <strong className="font-extrabold">{liveSession.attendance?.length || 0}</strong> student(s) marked present
+                <strong className="font-medium tabular-nums">{liveSession.attendance?.length || 0}</strong> student(s) marked present
               </p>
             </div>
 
@@ -297,7 +297,7 @@ export default function AttendancePage({
               <button
                 type="button"
                 onClick={() => onOpenKiosk?.(liveSession)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-emerald-800 transition-all cursor-pointer active:scale-95"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-emerald-800 transition-all cursor-pointer active:scale-95"
               >
                 <DoorOpenIcon className="h-4 w-4" />
                 <span>Launch Kiosk Mode</span>
@@ -305,7 +305,7 @@ export default function AttendancePage({
               <button
                 type="button"
                 onClick={() => onSelectEvent?.(liveSession)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs sm:text-sm font-bold text-emerald-900 shadow-2xs hover:bg-emerald-50 transition-all cursor-pointer active:scale-95"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs sm:text-sm font-medium text-emerald-900 shadow-2xs hover:bg-emerald-50 transition-all cursor-pointer active:scale-95"
               >
                 <span>Manage Room</span>
                 <ChevronRightIcon className="h-4 w-4" />
@@ -326,7 +326,7 @@ export default function AttendancePage({
             <button
               type="button"
               onClick={() => setActiveFilter('all')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums transition-all shrink-0 cursor-pointer ${
                 activeFilter === 'all'
                   ? 'bg-brand text-white shadow-xs'
                   : 'text-ink/65 hover:text-ink'
@@ -337,7 +337,7 @@ export default function AttendancePage({
             <button
               type="button"
               onClick={() => setActiveFilter('today')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums transition-all shrink-0 cursor-pointer ${
                 activeFilter === 'today'
                   ? 'bg-brand text-white shadow-xs'
                   : 'text-ink/65 hover:text-ink'
@@ -348,7 +348,7 @@ export default function AttendancePage({
             <button
               type="button"
               onClick={() => setActiveFilter('upcoming')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums transition-all shrink-0 cursor-pointer ${
                 activeFilter === 'upcoming'
                   ? 'bg-brand text-white shadow-xs'
                   : 'text-ink/65 hover:text-ink'
@@ -359,7 +359,7 @@ export default function AttendancePage({
             <button
               type="button"
               onClick={() => setActiveFilter('completed')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums transition-all shrink-0 cursor-pointer ${
                 activeFilter === 'completed'
                   ? 'bg-brand text-white shadow-xs'
                   : 'text-ink/65 hover:text-ink'
@@ -377,20 +377,20 @@ export default function AttendancePage({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sessions…"
-              className="w-full rounded-xl border border-line bg-white py-1.5 pl-9 pr-3 text-xs font-semibold text-ink placeholder:text-ink/40 focus:border-brand shadow-2xs"
+              className="w-full rounded-xl border border-line bg-white py-1.5 pl-9 pr-3 text-xs font-medium text-ink placeholder:text-ink/40 focus:border-brand shadow-2xs"
             />
           </div>
         </div>
 
         {/* Sessions List */}
         {loading ? (
-          <div className="py-16 text-center text-xs font-semibold text-ink/60">
+          <div className="py-16 text-center text-xs font-medium text-ink/60">
             Loading attendance sessions…
           </div>
         ) : filteredEvents.length === 0 ? (
           <div className="rounded-xl border border-dashed border-line bg-mist/30 p-10 text-center space-y-2">
             <CalendarIcon className="mx-auto h-8 w-8 text-ink/30" />
-            <p className="text-sm font-bold text-ink">No attendance sessions found</p>
+            <p className="text-sm font-medium text-ink">No attendance sessions found</p>
             <p className="text-xs text-ink/60">
               {searchQuery
                 ? `No sessions matching "${searchQuery}".`
@@ -399,7 +399,7 @@ export default function AttendancePage({
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-dark cursor-pointer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-1.5 text-xs font-medium text-white hover:bg-brand-dark cursor-pointer"
             >
               <PlusIcon className="h-4 w-4" />
               <span>Schedule a session</span>
@@ -440,33 +440,33 @@ export default function AttendancePage({
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-extrabold text-ink text-sm sm:text-base group-hover:text-brand truncate">
+                        <p className="font-medium text-ink text-sm sm:text-base group-hover:text-brand truncate">
                           {evt.title}
                         </p>
                         {isLive && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Room Open
                           </span>
                         )}
                         {isScheduled && (
-                          <span className="rounded-full bg-mist border border-line px-2 py-0.5 text-[10px] font-bold text-ink/70">
+                          <span className="rounded-full bg-mist border border-line px-2 py-0.5 text-[10px] font-medium text-ink/70">
                             Scheduled
                           </span>
                         )}
                         {isClosed && (
-                          <span className="rounded-full bg-mist border border-line px-2 py-0.5 text-[10px] font-bold text-ink/50">
+                          <span className="rounded-full bg-mist border border-line px-2 py-0.5 text-[10px] font-medium text-ink/50">
                             Completed
                           </span>
                         )}
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/60">
-                        <span className="font-semibold text-ink/75">
+                        <span className="font-medium text-ink/75">
                           {formatLagosDate(evt.event_date)}
                         </span>
                         <span>·</span>
-                        <span className={count > 0 ? 'font-bold text-brand' : 'italic text-ink/40'}>
+                        <span className={count > 0 ? 'font-medium tabular-nums text-brand' : 'italic text-ink/40'}>
                           {count} marked present
                         </span>
                         {evt.opened_at && (
@@ -490,19 +490,19 @@ export default function AttendancePage({
                   {/* Actions */}
                   <div className="flex items-center justify-end gap-2 shrink-0">
                     {isScheduled && (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold text-ink group-hover:border-brand/40 group-hover:text-brand">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink group-hover:border-brand/40 group-hover:text-brand">
                         <span>Open session</span>
                         <ChevronRightIcon className="h-3.5 w-3.5" />
                       </span>
                     )}
                     {isLive && (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-2xs">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-2xs">
                         <DoorOpenIcon className="h-3.5 w-3.5" />
                         <span>Manage / Kiosk</span>
                       </span>
                     )}
                     {isClosed && (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold text-ink/70 group-hover:text-brand">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink/70 group-hover:text-brand">
                         <span>View record</span>
                         <ChevronRightIcon className="h-3.5 w-3.5" />
                       </span>
@@ -548,7 +548,7 @@ export default function AttendancePage({
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2 text-brand">
                 <CalendarIcon className="h-5 w-5" />
-                <h3 className="text-lg font-black text-ink">Schedule Attendance Session</h3>
+                <h3 className="text-lg font-medium text-ink">Schedule Attendance Session</h3>
               </div>
               <button
                 type="button"
@@ -560,13 +560,13 @@ export default function AttendancePage({
             </div>
 
             {modalError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
                 {modalError}
               </div>
             )}
 
             <div>
-              <label htmlFor="session-title" className="block text-xs font-bold text-ink/75">
+              <label htmlFor="session-title" className="block text-xs font-medium text-ink/75">
                 Session Title *
               </label>
               <input
@@ -577,7 +577,7 @@ export default function AttendancePage({
                 placeholder="e.g. Sunday Class, Bible Study, Class 1 Attendance"
                 value={sessionTitle}
                 onChange={(e) => setSessionTitle(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-ink placeholder:text-ink/40 focus:border-brand shadow-2xs"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-ink placeholder:text-ink/40 focus:border-brand shadow-2xs"
               />
               <p className="mt-1 text-[11px] text-ink/50">
                 Enter the name of the service, event, or class session.
@@ -585,7 +585,7 @@ export default function AttendancePage({
             </div>
 
             <div>
-              <label htmlFor="session-date" className="block text-xs font-bold text-ink/75">
+              <label htmlFor="session-date" className="block text-xs font-medium text-ink/75">
                 Session Date (Lagos Time) *
               </label>
               <input
@@ -594,7 +594,7 @@ export default function AttendancePage({
                 required
                 value={sessionDate}
                 onChange={(e) => setSessionDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-ink focus:border-brand shadow-2xs"
+                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-ink focus:border-brand shadow-2xs"
               />
             </div>
 
@@ -602,14 +602,14 @@ export default function AttendancePage({
               <button
                 type="submit"
                 disabled={savingSession}
-                className="flex-1 min-h-[42px] rounded-xl bg-brand py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark transition-all disabled:opacity-50 cursor-pointer active:scale-95"
+                className="flex-1 min-h-[42px] rounded-xl bg-brand py-2 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-brand-dark transition-all disabled:opacity-50 cursor-pointer active:scale-95"
               >
                 {savingSession ? 'Scheduling…' : 'Schedule Session'}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="min-h-[42px] rounded-xl border border-line bg-white px-4 py-2 text-xs sm:text-sm font-bold text-ink/70 hover:bg-mist transition-colors cursor-pointer"
+                className="min-h-[42px] rounded-xl border border-line bg-white px-4 py-2 text-xs sm:text-sm font-medium text-ink/70 hover:bg-mist transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -635,9 +635,9 @@ export default function AttendancePage({
             </div>
 
             <div>
-              <h3 className="text-lg font-black text-ink">Delete Attendance Session</h3>
+              <h3 className="text-lg font-medium text-ink">Delete Attendance Session</h3>
               <p className="mt-1.5 text-xs text-ink/65 leading-relaxed">
-                Are you sure you want to delete <span className="font-bold text-ink">"{deleteConfirmEvent.title}"</span> ({formatLagosDate(deleteConfirmEvent.event_date)})?
+                Are you sure you want to delete <span className="font-medium text-ink">"{deleteConfirmEvent.title}"</span> ({formatLagosDate(deleteConfirmEvent.event_date)})?
                 All attendance check-in records for this session will be permanently deleted.
               </p>
             </div>
@@ -646,7 +646,7 @@ export default function AttendancePage({
               <button
                 type="button"
                 onClick={() => setDeleteConfirmEvent(null)}
-                className="rounded-xl border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+                className="rounded-xl border border-line px-4 py-2 text-xs font-medium text-ink/70 hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>
@@ -654,7 +654,7 @@ export default function AttendancePage({
                 type="button"
                 disabled={deletingId === deleteConfirmEvent.id}
                 onClick={() => handleDeleteEvent(deleteConfirmEvent)}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 {deletingId === deleteConfirmEvent.id ? 'Deleting…' : 'Delete session'}
               </button>
@@ -680,11 +680,11 @@ export default function AttendancePage({
             </div>
 
             <div>
-              <h3 className="text-lg font-black text-ink">Clear All Testing Classes</h3>
+              <h3 className="text-lg font-medium text-ink">Clear All Testing Classes</h3>
               <p className="mt-1.5 text-xs text-ink/65 leading-relaxed">
-                This will delete <span className="font-bold text-rose-600">all {events.length} testing sessions</span> and their check-in records so real users can start fresh tomorrow.
+                This will delete <span className="font-medium text-rose-600">all {events.length} testing sessions</span> and their check-in records so real users can start fresh tomorrow.
               </p>
-              <p className="mt-2 text-[11px] font-semibold text-emerald-700 bg-emerald-50 rounded-lg p-2.5 border border-emerald-200">
+              <p className="mt-2 text-[11px] font-medium text-emerald-700 bg-emerald-50 rounded-lg p-2.5 border border-emerald-200">
                 ✓ All registered students, student groups, and teachers will be safely preserved.
               </p>
             </div>
@@ -694,7 +694,7 @@ export default function AttendancePage({
                 type="button"
                 disabled={clearingAll}
                 onClick={() => setShowClearAllModal(false)}
-                className="rounded-xl border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+                className="rounded-xl border border-line px-4 py-2 text-xs font-medium text-ink/70 hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>
@@ -702,7 +702,7 @@ export default function AttendancePage({
                 type="button"
                 disabled={clearingAll}
                 onClick={handleClearAllSessions}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer shadow-xs"
               >
                 {clearingAll ? 'Clearing all…' : 'Yes, delete all test classes'}
               </button>

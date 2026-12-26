@@ -73,7 +73,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
   if (!stats || stats.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-line bg-mist/30 p-8 text-center">
-        <p className="text-sm font-bold text-ink/60">No student groups found.</p>
+        <p className="text-sm font-medium text-ink/60">No student groups found.</p>
         <p className="mt-1 text-xs text-ink/40">
           Create student groups in Principal Controls to view group-based analytics.
         </p>
@@ -99,10 +99,10 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-extrabold text-ink sm:text-lg">
+            <h3 className="text-base font-medium text-ink sm:text-lg">
               Attendance by Group (Bar Chart)
             </h3>
-            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand">
+            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-medium text-brand">
               Visual Analytics
             </span>
           </div>
@@ -113,13 +113,13 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
 
         {/* View Metric Switcher */}
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-line bg-mist p-1 text-xs font-semibold">
+          <div className="inline-flex rounded-lg border border-line bg-mist p-1 text-xs font-medium">
             <button
               type="button"
               onClick={() => setViewMetric('count')}
               className={`min-h-[34px] rounded-md px-3 py-1.5 transition-all cursor-pointer ${
                 viewMetric === 'count'
-                  ? 'bg-white text-ink shadow-xs font-bold'
+                  ? 'bg-white text-ink shadow-xs font-medium'
                   : 'text-ink/65 hover:text-ink'
               }`}
             >
@@ -130,7 +130,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
               onClick={() => setViewMetric('rate')}
               className={`min-h-[34px] rounded-md px-3 py-1.5 transition-all cursor-pointer ${
                 viewMetric === 'rate'
-                  ? 'bg-white text-ink shadow-xs font-bold'
+                  ? 'bg-white text-ink shadow-xs font-medium'
                   : 'text-ink/65 hover:text-ink'
               }`}
             >
@@ -143,37 +143,37 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
       {/* Quick Summary Pill Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-line bg-mist/50 p-3">
-          <span className="block text-xs font-semibold text-ink/70">
+          <span className="block text-xs font-medium text-ink/70">
             Total students present
           </span>
-          <strong className="mt-0.5 block text-lg font-extrabold text-brand sm:text-xl">
+          <strong className="mt-0.5 block text-lg font-medium text-brand sm:text-xl">
             {totalPresent}
           </strong>
           <span className="text-xs text-ink/55">across all groups</span>
         </div>
 
         <div className="rounded-xl border border-line bg-mist/50 p-3">
-          <span className="block text-xs font-semibold text-ink/70">
+          <span className="block text-xs font-medium text-ink/70">
             Total in groups
           </span>
-          <strong className="mt-0.5 block text-lg font-extrabold text-ink sm:text-xl">
+          <strong className="mt-0.5 block text-lg font-medium text-ink sm:text-xl">
             {totalAssigned}
           </strong>
           <span className="text-xs text-ink/55">assigned students</span>
         </div>
 
         <div className="rounded-xl border border-line bg-mist/50 p-3">
-          <span className="block text-xs font-semibold text-ink/70">
+          <span className="block text-xs font-medium text-ink/70">
             Overall turnout
           </span>
-          <strong className="mt-0.5 block text-lg font-extrabold text-ok sm:text-xl">
+          <strong className="mt-0.5 block text-lg font-medium tabular-nums text-ok sm:text-xl">
             {overallRate}%
           </strong>
-          <span className="text-xs text-ink/55">{totalPresent} of {totalAssigned}</span>
+          <span className="text-xs tabular-nums text-ink/55">{totalPresent} of {totalAssigned}</span>
         </div>
 
         <div className="rounded-xl border border-line bg-mist/50 p-3">
-          <span className="block text-xs font-semibold text-ink/70">
+          <span className="block text-xs font-medium text-ink/70">
             Top attending group
           </span>
           <div className="mt-0.5 flex items-center gap-1.5 truncate">
@@ -183,10 +183,10 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: topGroup.color }}
                 />
-                <strong className="truncate text-sm font-bold text-ink">
+                <strong className="truncate text-sm font-medium text-ink">
                   {topGroup.name}
                 </strong>
-                <span className="text-xs font-semibold text-ink/60">({topGroup.presentCount})</span>
+                <span className="text-xs font-medium tabular-nums text-ink/60">({topGroup.presentCount})</span>
               </>
             )}
           </div>
@@ -198,7 +198,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
       <div className="relative rounded-xl border border-line bg-white p-3 shadow-xs sm:p-5">
         {/* Horizontal scroll helper cue for mobile screens */}
         <div className="mb-2 flex items-center justify-between text-xs text-ink/60">
-          <span className="font-semibold">
+          <span className="font-medium">
             📊 Click any column to inspect group attendance details
           </span>
           <span className="sm:hidden text-ink/40">Scroll horizontally →</span>
@@ -235,7 +235,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                 x={0}
                 y={0}
                 textAnchor="start"
-                className="fill-ink text-xs font-black tracking-tight"
+                className="fill-ink text-xs font-medium tracking-tight"
               >
                 No of student {viewMetric === 'count' ? '(Present)' : '(%)'}
               </text>
@@ -279,7 +279,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                     x={marginLeft - 12}
                     y={y + 4}
                     textAnchor="end"
-                    className="fill-ink/60 text-[11px] font-bold"
+                    className="fill-ink/60 text-[11px] font-medium"
                   >
                     {tickVal}
                     {viewMetric === 'rate' ? '%' : ''}
@@ -412,7 +412,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                       textAnchor="middle"
                       dominantBaseline="middle"
                       fill="#ffffff"
-                      className="text-xs font-black"
+                      className="text-xs font-medium"
                     >
                       {val}
                       {viewMetric === 'rate' ? '%' : ''}
@@ -438,7 +438,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                       x={-8}
                       y={4}
                       textAnchor="start"
-                      className={`text-xs font-extrabold ${
+                      className={`text-xs font-medium ${
                         isSelected ? 'fill-ink underline' : 'fill-ink'
                       }`}
                     >
@@ -449,7 +449,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                       x={0}
                       y={18}
                       textAnchor="middle"
-                      className="fill-ink/50 text-[10px] font-bold"
+                      className="fill-ink/50 text-[10px] font-medium"
                     >
                       {stat.presentCount} of {stat.totalStudents} ({stat.rate}%)
                     </text>
@@ -464,7 +464,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                 x={0}
                 y={0}
                 textAnchor="middle"
-                className="fill-ink font-black text-sm uppercase tracking-widest"
+                className="fill-ink font-medium text-sm uppercase tracking-widest"
               >
                 — Group —
               </text>
@@ -488,11 +488,11 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
                 className="h-4 w-4 rounded-full shrink-0 shadow-xs"
                 style={{ backgroundColor: selectedGroup.color }}
               />
-              <h4 className="text-base font-extrabold text-ink">
+              <h4 className="text-base font-medium text-ink">
                 {selectedGroup.name}
               </h4>
               <span
-                className="rounded-full px-2 py-0.5 text-xs font-black"
+                className="rounded-full px-2 py-0.5 text-xs font-medium"
                 style={{
                   backgroundColor: `${selectedGroup.color}20`,
                   color: selectedGroup.color,
@@ -505,7 +505,7 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
             <button
               type="button"
               onClick={() => setSelectedGroupId(null)}
-              className="text-xs font-bold text-ink/60 hover:text-ink cursor-pointer px-2 py-1 rounded-md hover:bg-mist"
+              className="text-xs font-medium text-ink/60 hover:text-ink cursor-pointer px-2 py-1 rounded-md hover:bg-mist"
             >
               Close detail ✕
             </button>
@@ -513,40 +513,40 @@ export default function GroupBarChart({ groupStats = [], eventTitle = 'Selected 
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
             <div className="rounded-xl bg-white p-3 border border-line">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink/50 block">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-ink/50 block">
                 Exact Students Present
               </span>
-              <strong className="text-lg font-black text-ok block mt-0.5">
+              <strong className="text-lg font-medium tabular-nums text-ok block mt-0.5">
                 {selectedGroup.presentCount} students
               </strong>
               <span className="text-[11px] text-ink/50">checked in this session</span>
             </div>
 
             <div className="rounded-xl bg-white p-3 border border-line">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink/50 block">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-ink/50 block">
                 Students Absent
               </span>
-              <strong className="text-lg font-black text-red-600 block mt-0.5">
+              <strong className="text-lg font-medium tabular-nums text-red-600 block mt-0.5">
                 {Math.max((selectedGroup.totalStudents || 0) - (selectedGroup.presentCount || 0), 0)} students
               </strong>
               <span className="text-[11px] text-ink/50">missed this session</span>
             </div>
 
             <div className="rounded-xl bg-white p-3 border border-line">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink/50 block">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-ink/50 block">
                 Total Assigned Roster
               </span>
-              <strong className="text-lg font-black text-ink block mt-0.5">
+              <strong className="text-lg font-medium tabular-nums text-ink block mt-0.5">
                 {selectedGroup.totalStudents} students
               </strong>
               <span className="text-[11px] text-ink/50">registered in group</span>
             </div>
 
             <div className="rounded-xl bg-white p-3 border border-line">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink/50 block">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-ink/50 block">
                 Lead Teacher
               </span>
-              <strong className="text-sm font-extrabold text-ink block mt-1">
+              <strong className="text-sm font-medium text-ink block mt-1">
                 {selectedGroup.leadTeacher || 'No lead assigned'}
               </strong>
               <span className="text-[11px] text-ink/50">group supervisor</span>

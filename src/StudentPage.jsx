@@ -337,7 +337,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>Back to Students</span>
@@ -347,7 +347,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
           <button
             type="button"
             onClick={() => setShowDeleteModal(true)}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition-colors cursor-pointer active:scale-95"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 hover:border-rose-300 transition-colors cursor-pointer active:scale-95"
           >
             <TrashIcon className="h-4 w-4 text-rose-600" />
             <span>Delete Student</span>
@@ -357,18 +357,18 @@ export default function StudentPage({ studentId, onBack, profile }) {
 
       <div className="space-y-6">
         {loading ? (
-          <div className="py-12 text-center text-sm font-semibold text-ink/60">
+          <div className="py-12 text-center text-sm font-medium text-ink/60">
             Loading student details…
           </div>
         ) : !student ? (
           <div className="rounded-xl border border-line bg-white p-8 text-center">
-            <h2 className="text-xl font-extrabold text-ink">Student not found</h2>
+            <h2 className="text-xl font-medium text-ink">Student not found</h2>
             <p className="mt-2 text-sm text-ink/70">
               The requested student record could not be found.
             </p>
             <button
               onClick={onBack}
-              className="mt-6 min-h-[38px] rounded-lg bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+              className="mt-6 min-h-[38px] rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
             >
               Return to home
             </button>
@@ -400,7 +400,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                   <label
                     htmlFor="student-photo-upload"
                     title={student.photo_path ? 'Change photo' : 'Upload photo'}
-                    className="mt-2 block text-center text-[11px] font-bold text-brand hover:underline cursor-pointer"
+                    className="mt-2 block text-center text-[11px] font-medium text-brand hover:underline cursor-pointer"
                   >
                     {uploadingPhoto ? 'Uploading…' : student.photo_path ? 'Change photo' : 'Add photo'}
                   </label>
@@ -415,12 +415,12 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-extrabold sm:text-3xl text-ink">{student.full_name}</h1>
+                    <h1 className="text-2xl font-semibold sm:text-3xl text-ink">{student.full_name}</h1>
                     <GroupBadge group={student.student_groups} size="md" showUnassigned />
                   </div>
                   <p className="mt-1 text-sm text-ink/60">
                     {student.matric_no ? (
-                      <span className="font-semibold text-ink">Matric: {student.matric_no}</span>
+                      <span className="font-medium tabular-nums text-ink">Matric: {student.matric_no}</span>
                     ) : (
                       <span className="italic text-ink/50">No matric number yet</span>
                     )}
@@ -449,13 +449,13 @@ export default function StudentPage({ studentId, onBack, profile }) {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
                   >
                     <WhatsAppIcon className="h-3.5 w-3.5" />
                     <span>WhatsApp DM ({student.phone})</span>
                   </a>
                 )}
-                <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+                <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
                   {history.length} event{history.length === 1 ? '' : 's'} attended
                 </span>
               </div>
@@ -463,14 +463,14 @@ export default function StudentPage({ studentId, onBack, profile }) {
 
             {/* Edit details card */}
             <section className="rounded-xl border border-line bg-white p-5 shadow-2xs sm:p-7">
-              <h2 className="text-lg font-black text-ink sm:text-xl">Edit details</h2>
+              <h2 className="text-lg font-medium text-ink sm:text-xl">Edit details</h2>
               <p className="mt-1 text-xs text-ink/60">
                 Update name, matric number, or descriptive notes.
               </p>
 
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink/75" htmlFor="edit-name">
+                  <label className="block text-xs font-medium text-ink/75" htmlFor="edit-name">
                     Full name *
                   </label>
                   <input
@@ -483,7 +483,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink/75" htmlFor="edit-matric">
+                  <label className="block text-xs font-medium text-ink/75" htmlFor="edit-matric">
                     Matric number
                   </label>
                   <input
@@ -499,7 +499,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink/75" htmlFor="edit-phone">
+                  <label className="block text-xs font-medium text-ink/75" htmlFor="edit-phone">
                     Phone / WhatsApp number
                   </label>
                   <input
@@ -513,7 +513,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink/75" htmlFor="edit-detail">
+                  <label className="block text-xs font-medium text-ink/75" htmlFor="edit-detail">
                     Detail (optional)
                   </label>
                   <input
@@ -526,7 +526,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink/75" htmlFor="edit-group">
+                  <label className="block text-xs font-medium text-ink/75" htmlFor="edit-group">
                     Student group
                   </label>
                   <select
@@ -544,9 +544,9 @@ export default function StudentPage({ studentId, onBack, profile }) {
                   </select>
                 </div>
 
-                {error && <p className="text-xs font-bold text-red-700">{error}</p>}
+                {error && <p className="text-xs font-medium text-red-700">{error}</p>}
                 {success && (
-                  <p className="inline-flex items-center gap-1.5 text-xs font-bold text-ok">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-ok">
                     <CheckCircleIcon className="h-4 w-4" /> {success}
                   </p>
                 )}
@@ -554,7 +554,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 <div className="pt-2">
                   <button
                     disabled={saving}
-                    className="w-full sm:w-auto min-h-[42px] rounded-lg bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-2xs hover:bg-brand-dark active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                    className="w-full sm:w-auto min-h-[42px] rounded-lg bg-brand px-6 py-2.5 text-sm font-medium text-white shadow-2xs hover:bg-brand-dark active:scale-[0.98] disabled:opacity-60 cursor-pointer"
                   >
                     {saving ? 'Saving changes…' : 'Save changes'}
                   </button>
@@ -593,13 +593,13 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 <section className="rounded-xl border border-line bg-white p-5 shadow-2xs sm:p-7 space-y-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h2 className="text-lg font-bold sm:text-xl text-ink">Class Attendance Breakdown</h2>
+                      <h2 className="text-lg font-medium sm:text-xl text-ink">Class Attendance Breakdown</h2>
                       <p className="mt-0.5 text-xs text-ink/60">
                         Exact classes attended and missed across all held sessions.
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-medium tabular-nums text-emerald-700">
                         {presentCount}/{totalCount} attended ({scorePct}%)
                       </span>
                     </div>
@@ -630,7 +630,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                             key={tab.id}
                             type="button"
                             onClick={() => setHistoryFilter(tab.id)}
-                            className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                            className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                               historyFilter === tab.id
                                 ? 'bg-ink text-white'
                                 : 'bg-mist/70 text-ink/70 hover:bg-mist'
@@ -661,23 +661,23 @@ export default function StudentPage({ studentId, onBack, profile }) {
                             className="flex items-center justify-between gap-3 py-3.5"
                           >
                             <div className="min-w-0">
-                              <p className="font-bold text-ink truncate">{item.title}</p>
+                              <p className="font-medium text-ink truncate">{item.title}</p>
                               <p className="text-xs text-ink/60">{dateDisplay}</p>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               {item.attended ? (
                                 <>
                                   {timeDisplay && (
-                                    <span className="hidden sm:inline text-xs font-semibold text-ink/50">
+                                    <span className="hidden sm:inline text-xs font-medium text-ink/50">
                                       {timeDisplay}
                                     </span>
                                   )}
-                                  <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                                  <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
                                     Present
                                   </span>
                                 </>
                               ) : (
-                                <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-bold text-rose-700">
+                                <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-medium text-rose-700">
                                   Missed
                                 </span>
                               )}
@@ -695,7 +695,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
             <section className="rounded-xl border border-line bg-white p-5 shadow-2xs sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-bold sm:text-xl text-ink">
+                  <h2 className="text-lg font-medium sm:text-xl text-ink">
                     Supervisor Notes &amp; Catch-Ups
                   </h2>
                   <p className="mt-0.5 text-xs text-ink/60">
@@ -703,7 +703,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                   </p>
                 </div>
                 {mySupervisorLabel && (
-                  <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+                  <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
                     Acting as: {mySupervisorLabel}
                   </span>
                 )}
@@ -712,14 +712,14 @@ export default function StudentPage({ studentId, onBack, profile }) {
               <form onSubmit={handleAddFollowup} className="rounded-xl border border-line bg-mist/30 p-4 space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-ink/70" htmlFor="followup-type">
+                    <label className="block text-[11px] font-medium text-ink/70" htmlFor="followup-type">
                       Action Type
                     </label>
                     <select
                       id="followup-type"
                       value={followupType}
                       onChange={(e) => setFollowupType(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-bold text-ink focus:border-brand"
+                      className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium text-ink focus:border-brand"
                     >
                       <option value="absence_note">Absence Note</option>
                       <option value="catch_up_verified">Verify Catch-Up</option>
@@ -727,14 +727,14 @@ export default function StudentPage({ studentId, onBack, profile }) {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-ink/70" htmlFor="followup-event">
+                    <label className="block text-[11px] font-medium text-ink/70" htmlFor="followup-event">
                       Related Class Session (optional)
                     </label>
                     <select
                       id="followup-event"
                       value={followupEventId}
                       onChange={(e) => setFollowupEventId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink focus:border-brand"
+                      className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium text-ink focus:border-brand"
                     >
                       <option value="">General / Not tied to a session</option>
                       {allEvents.map((ev) => (
@@ -747,7 +747,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-ink/70" htmlFor="followup-note">
+                  <label className="block text-[11px] font-medium text-ink/70" htmlFor="followup-note">
                     Note / Details
                   </label>
                   <textarea
@@ -768,7 +768,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                   <button
                     type="submit"
                     disabled={savingFollowup || (followupType === 'absence_note' && !followupNote.trim())}
-                    className="rounded-lg bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+                    className="rounded-lg bg-brand px-4 py-2 text-xs font-medium text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
                   >
                     {savingFollowup
                       ? 'Recording…'
@@ -789,7 +789,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                     <li key={f.id} className="py-3.5 space-y-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium border ${
                             f.action_type === 'catch_up_verified'
                               ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                               : 'bg-amber-50 border-amber-200 text-amber-800'
@@ -797,13 +797,13 @@ export default function StudentPage({ studentId, onBack, profile }) {
                         >
                           {f.action_type === 'catch_up_verified' ? 'Catch-Up Verified' : 'Absence Note'}
                         </span>
-                        <span className="text-[11px] font-semibold text-ink/55">
+                        <span className="text-[11px] font-medium text-ink/55">
                           {f.supervisor_label ? `${f.supervisor_label} · ` : ''}
                           {f.performer?.full_name || 'Supervisor'} · {formatDate(null, f.created_at)}
                         </span>
                       </div>
                       {f.event?.title && (
-                        <p className="text-[11px] font-bold text-brand">Session: {f.event.title}</p>
+                        <p className="text-[11px] font-medium text-brand">Session: {f.event.title}</p>
                       )}
                       {f.note && <p className="text-xs text-ink/80">{f.note}</p>}
                     </li>
@@ -833,7 +833,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
               type="button"
               onClick={() => setShowFullPhoto(false)}
               aria-label="Close full photograph"
-              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-mist text-sm font-bold text-ink/70 hover:text-ink cursor-pointer"
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-mist text-sm font-medium text-ink/70 hover:text-ink cursor-pointer"
             >
               ✕
             </button>
@@ -843,9 +843,9 @@ export default function StudentPage({ studentId, onBack, profile }) {
               className="max-h-[75vh] w-full rounded-xl object-contain bg-mist/40"
             />
             <div className="text-center">
-              <p className="text-sm font-extrabold text-ink">{student.full_name}</p>
+              <p className="text-sm font-medium text-ink">{student.full_name}</p>
               {student.matric_no && (
-                <p className="text-xs font-semibold text-brand">{student.matric_no}</p>
+                <p className="text-xs font-medium tabular-nums text-brand">{student.matric_no}</p>
               )}
             </div>
           </div>
@@ -873,14 +873,14 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 <TrashIcon className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-ink">Delete Student</h3>
+                <h3 className="text-lg font-medium text-ink">Delete Student</h3>
                 <p className="text-xs text-ink/60">This action cannot be undone.</p>
               </div>
             </div>
 
             <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 text-xs text-rose-900 space-y-1">
               <p>
-                Are you sure you want to permanently remove <strong className="font-bold text-rose-950">{student.full_name}</strong>
+                Are you sure you want to permanently remove <strong className="font-medium text-rose-950">{student.full_name}</strong>
                 {student.matric_no ? ` (${student.matric_no})` : ''}?
               </p>
               <p className="text-[11px] text-rose-800/80">
@@ -893,7 +893,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 type="button"
                 disabled={deleting}
                 onClick={() => setShowDeleteModal(false)}
-                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -901,7 +901,7 @@ export default function StudentPage({ studentId, onBack, profile }) {
                 type="button"
                 disabled={deleting}
                 onClick={handleDeleteStudent}
-                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? 'Deleting…' : 'Yes, Delete Student'}
               </button>

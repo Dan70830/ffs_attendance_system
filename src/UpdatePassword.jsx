@@ -45,14 +45,14 @@ export default function UpdatePassword({ onSuccess }) {
     <div className="flex min-h-screen flex-col items-center justify-center bg-mist p-6">
       <div className="w-full max-w-sm rounded-xl border border-line bg-white p-6 shadow-sm sm:p-8">
         <Brand />
-        <h1 className="mt-6 text-2xl font-extrabold text-ink sm:text-3xl">Set new password</h1>
+        <h1 className="mt-6 text-2xl font-semibold text-ink sm:text-3xl">Set new password</h1>
         <p className="mt-1 text-sm text-ink/60">
           Enter your new password below (at least 6 characters).
         </p>
 
         <form onSubmit={handleUpdate} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-ink" htmlFor="new-pass">
+            <label className="block text-xs font-medium text-ink" htmlFor="new-pass">
               New password
             </label>
             <input
@@ -69,7 +69,7 @@ export default function UpdatePassword({ onSuccess }) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-ink" htmlFor="confirm-pass">
+            <label className="block text-xs font-medium text-ink" htmlFor="confirm-pass">
               Confirm new password
             </label>
             <input
@@ -85,11 +85,11 @@ export default function UpdatePassword({ onSuccess }) {
             />
           </div>
 
-          {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p className="text-sm font-medium text-red-700">{error}</p>}
 
           <button
             disabled={busy}
-            className="w-full rounded-md bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-60"
+            className="w-full rounded-md bg-brand py-3 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy ? 'Updating password…' : 'Update password'}
           </button>

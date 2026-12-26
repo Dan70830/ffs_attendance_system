@@ -5,7 +5,7 @@ export default function GroupBadge({ group, size = 'sm', showUnassigned = false,
     if (!showUnassigned) return null
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-mist font-semibold text-ink/65 ${
+        className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-mist font-medium text-ink/65 ${
           size === 'xs' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
         } ${className}`}
       >
@@ -20,7 +20,7 @@ export default function GroupBadge({ group, size = 'sm', showUnassigned = false,
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-semibold tracking-tight transition-colors shrink-0 ${
+      className={`inline-flex items-center gap-1.5 rounded-full font-medium tracking-tight transition-colors shrink-0 ${
         isXs ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
       } ${className}`}
       style={{

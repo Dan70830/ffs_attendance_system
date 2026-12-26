@@ -248,7 +248,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer"
           >
             <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
             <span>Exit Kiosk</span>
@@ -256,20 +256,20 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
 
           <div className="text-center min-w-0">
             <div className="flex items-center justify-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
                 Submission Kiosk
               </span>
             </div>
-            <h1 className="mt-0.5 truncate text-base font-black text-ink sm:text-lg">
+            <h1 className="mt-0.5 truncate text-base font-semibold text-ink sm:text-lg">
               {currentAssignment?.title}
             </h1>
           </div>
 
           <div className="rounded-xl bg-brand/10 px-3 py-1.5 text-right shrink-0">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-brand/70">Recorded</p>
-            <p className="text-sm font-black text-brand leading-tight">
-              {submissionsByStudent.size} <span className="text-xs font-semibold text-brand/70">/ {students.length}</span>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-brand/70">Recorded</p>
+            <p className="text-sm font-medium tabular-nums text-brand leading-tight">
+              {submissionsByStudent.size} <span className="text-xs font-medium text-brand/70">/ {students.length}</span>
             </p>
           </div>
         </div>
@@ -282,14 +282,14 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink/50">
               <BookOpenIcon className="h-7 w-7" />
             </div>
-            <h2 className="text-xl font-black text-ink">Submission Kiosk Closed</h2>
+            <h2 className="text-xl font-medium text-ink">Submission Kiosk Closed</h2>
             <p className="text-sm text-ink/65">
               This assignment is currently closed for submissions. Reopen it from the Assignments page to record more submissions.
             </p>
             <button
               type="button"
               onClick={onExit}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
             >
               Return to Assignments
             </button>
@@ -319,7 +319,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
 
             <div>
               <h2
-                className={`text-2xl font-black sm:text-3xl ${
+                className={`text-2xl font-medium sm:text-3xl ${
                   notice.type === 'ok'
                     ? 'text-emerald-800'
                     : notice.type === 'dup'
@@ -333,19 +333,19 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                   ? 'Already Submitted'
                   : 'Not Recorded'}
               </h2>
-              <p className="mt-1 text-sm sm:text-base font-bold text-ink/80">{notice.text}</p>
+              <p className="mt-1 text-sm sm:text-base text-ink/80">{notice.text}</p>
             </div>
 
             {/* Score Selection (0-10) + Explicit Save Score Button */}
             {(notice.type === 'ok' || notice.type === 'dup') && notice.submissionId && (
               <div className="mx-auto max-w-md rounded-2xl border border-line bg-mist/40 p-4 space-y-3">
                 {notice.scoreSaved ? (
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-300 px-3.5 py-1 text-xs font-black text-emerald-800">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-300 px-3.5 py-1 text-xs font-medium tabular-nums text-emerald-800">
                     <CheckIcon className="h-3.5 w-3.5" />
                     <span>Score Saved: {notice.score} / 10</span>
                   </div>
                 ) : (
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-ink/60">
+                  <p className="text-[11px] font-medium tabular-nums uppercase tracking-wide text-ink/60">
                     {selectedScore !== null
                       ? `Selected score: ${selectedScore} / 10`
                       : notice.score !== null && notice.score !== undefined
@@ -355,7 +355,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                 )}
 
                 {notice.scoreError && (
-                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700">
+                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700">
                     {notice.scoreError}
                   </p>
                 )}
@@ -374,7 +374,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                             prev ? { ...prev, scoreSaved: false, scoreError: null } : null
                           )
                         }}
-                        className={`h-9 w-9 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                        className={`h-9 w-9 rounded-lg text-xs font-medium tabular-nums transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-brand text-white shadow-sm scale-105'
                             : 'bg-white border border-line text-ink hover:border-brand hover:text-brand'
@@ -392,7 +392,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                     type="button"
                     disabled={savingScore || selectedScore === null}
                     onClick={handleSaveScore}
-                    className="flex-1 min-h-[40px] rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark disabled:opacity-45 cursor-pointer transition-colors"
+                    className="flex-1 min-h-[40px] rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-brand-dark disabled:opacity-45 cursor-pointer transition-colors"
                   >
                     {savingScore
                       ? 'Saving score…'
@@ -404,7 +404,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                   <button
                     type="button"
                     onClick={handleNextStudent}
-                    className="flex-1 min-h-[40px] rounded-xl border border-line bg-white px-4 py-2 text-xs sm:text-sm font-bold text-ink hover:bg-mist cursor-pointer transition-colors"
+                    className="flex-1 min-h-[40px] rounded-xl border border-line bg-white px-4 py-2 text-xs sm:text-sm font-medium text-ink hover:bg-mist cursor-pointer transition-colors"
                   >
                     {notice.scoreSaved ? 'Next Student →' : 'Skip / Next Student →'}
                   </button>
@@ -416,7 +416,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
               <button
                 type="button"
                 onClick={handleNextStudent}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
               >
                 Try Next Student →
               </button>
@@ -426,12 +426,12 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
           /* Student Search & Instant Recording Card */
           <div className="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-sm space-y-5">
             <div>
-              <h2 className="text-xl font-black text-ink sm:text-2xl">
+              <h2 className="text-xl font-medium text-ink sm:text-2xl">
                 Record Assignment Submission
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-ink/60">
                 Type a student&apos;s name or matric number and tap their name to record{' '}
-                <span className="font-bold text-ink">{currentAssignment?.title}</span>.
+                <span className="font-medium text-ink">{currentAssignment?.title}</span>.
               </p>
             </div>
 
@@ -447,7 +447,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Type student name or matric number…"
-                className="w-full rounded-2xl border-2 border-line bg-mist/30 py-3.5 pl-12 pr-10 text-base font-semibold text-ink placeholder:text-ink/40 focus:border-brand focus:bg-white focus:outline-hidden transition-colors"
+                className="w-full rounded-2xl border-2 border-line bg-mist/30 py-3.5 pl-12 pr-10 text-base font-medium text-ink placeholder:text-ink/40 focus:border-brand focus:bg-white focus:outline-hidden transition-colors"
               />
               {q && (
                 <button
@@ -456,7 +456,7 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                     setQ('')
                     inputRef.current?.focus()
                   }}
-                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-sm font-bold text-ink/40 hover:text-ink cursor-pointer"
+                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-sm font-medium text-ink/40 hover:text-ink cursor-pointer"
                 >
                   ✕
                 </button>
@@ -491,12 +491,12 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-extrabold text-ink text-sm sm:text-base truncate">
+                          <span className="font-medium text-ink text-sm sm:text-base truncate">
                             {s.full_name}
                           </span>
                           <GroupBadge group={s.student_groups} size="xs" />
                         </div>
-                        <p className="mt-0.5 text-xs text-ink/55">
+                        <p className="mt-0.5 text-xs tabular-nums text-ink/55">
                           {s.matric_no || 'No matric number'}
                           {s.detail ? ` · ${s.detail}` : ''}
                         </p>
@@ -505,17 +505,17 @@ export default function AssignmentKiosk({ assignment, profile, onExit }) {
                       {alreadySubmitted ? (
                         <div className="flex items-center gap-1.5 shrink-0">
                           {sub.score !== null && sub.score !== undefined && (
-                            <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-black text-brand">
+                            <span className="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-medium tabular-nums text-brand">
                               {sub.score}/10
                             </span>
                           )}
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
                             <CheckIcon className="h-3.5 w-3.5" />
                             Submitted
                           </span>
                         </div>
                       ) : (
-                        <span className="inline-flex items-center rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-2xs shrink-0">
+                        <span className="inline-flex items-center rounded-xl bg-brand px-3.5 py-2 text-xs font-medium text-white shadow-2xs shrink-0">
                           Record →
                         </span>
                       )}

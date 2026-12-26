@@ -398,7 +398,7 @@ export default function ManageGroups({ profile, onBack }) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>Back to Dashboard</span>
@@ -407,7 +407,7 @@ export default function ManageGroups({ profile, onBack }) {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
         >
           <PlusIcon className="h-4 w-4" />
           <span>Create group</span>
@@ -422,7 +422,7 @@ export default function ManageGroups({ profile, onBack }) {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white shadow-2xs">
                 <TagIcon className="h-4 w-4" />
               </span>
-              <h1 className="text-xl font-black tracking-tight text-ink sm:text-2xl">
+              <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                 Student Group Management
               </h1>
             </div>
@@ -434,7 +434,7 @@ export default function ManageGroups({ profile, onBack }) {
           <button
             type="button"
             onClick={() => openBulkModal()}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-line bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-line bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer"
           >
             <UsersIcon className="h-4 w-4 text-brand" />
             <span>Bulk assign students</span>
@@ -443,7 +443,7 @@ export default function ManageGroups({ profile, onBack }) {
 
         {/* Feedback Alert Toast */}
         {feedback && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs sm:text-sm font-bold text-emerald-800 animate-in fade-in">
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs sm:text-sm font-medium text-emerald-800 animate-in fade-in">
             <CheckCircleIcon className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>{feedback}</span>
           </div>
@@ -452,32 +452,32 @@ export default function ManageGroups({ profile, onBack }) {
         {/* Summary Stats Row */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
-            <p className="text-xs font-semibold text-ink/65">
+            <p className="text-xs font-medium text-ink/65">
               Total groups
             </p>
-            <p className="mt-1 text-2xl font-black text-ink">{groups.length}</p>
+            <p className="mt-1 text-2xl font-medium tabular-nums text-ink">{groups.length}</p>
           </div>
           <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
-            <p className="text-xs font-semibold text-ink/65">
+            <p className="text-xs font-medium text-ink/65">
               Assigned students
             </p>
-            <p className="mt-1 text-2xl font-black text-brand">
+            <p className="mt-1 text-2xl font-medium tabular-nums text-brand">
               {students.length - unassignedStudents.length}
             </p>
           </div>
           <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
-            <p className="text-xs font-semibold text-ink/65">
+            <p className="text-xs font-medium text-ink/65">
               Unassigned students
             </p>
-            <p className="mt-1 text-2xl font-black text-amber-700">
+            <p className="mt-1 text-2xl font-medium tabular-nums text-amber-700">
               {unassignedStudents.length}
             </p>
           </div>
           <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
-            <p className="text-xs font-semibold text-ink/65">
+            <p className="text-xs font-medium text-ink/65">
               Assigned supervisors
             </p>
-            <p className="mt-1 text-2xl font-black text-ink">
+            <p className="mt-1 text-2xl font-medium tabular-nums text-ink">
               {new Set(
                 groups.flatMap((g) =>
                   (g.group_supervisors || []).map((s) => s.teacher_id)
@@ -489,7 +489,7 @@ export default function ManageGroups({ profile, onBack }) {
 
         {/* Groups Grid */}
         {loading ? (
-          <div className="rounded-xl border border-line bg-white p-8 text-center text-sm font-semibold text-ink/60">
+          <div className="rounded-xl border border-line bg-white p-8 text-center text-sm font-medium text-ink/60">
             Loading groups…
           </div>
         ) : groups.length === 0 ? (
@@ -497,13 +497,13 @@ export default function ManageGroups({ profile, onBack }) {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand/10 text-brand">
               <TagIcon className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-extrabold text-ink">No student groups created yet</h3>
+            <h3 className="text-base font-medium text-ink">No student groups created yet</h3>
             <p className="text-xs text-ink/60 max-w-sm mx-auto">
               Create your first student group to organize rosters and track attendance by group.
             </p>
             <button
               onClick={openCreateModal}
-              className="mt-2 inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark"
+              className="mt-2 inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-white shadow-2xs hover:bg-brand-dark"
             >
               <PlusIcon className="h-4 w-4" /> Create group
             </button>
@@ -522,14 +522,14 @@ export default function ManageGroups({ profile, onBack }) {
                     {/* Top Row: Color indicator & Badge */}
                     <div className="flex items-center justify-between gap-2">
                       <GroupBadge group={g} size="md" />
-                      <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-bold text-ink">
+                      <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium tabular-nums text-ink">
                         {count} {count === 1 ? 'student' : 'students'}
                       </span>
                     </div>
 
                     {/* Group Name & Description */}
                     <div>
-                      <h2 className="text-lg font-black tracking-tight text-ink">{g.name}</h2>
+                      <h2 className="text-lg font-medium tracking-tight text-ink">{g.name}</h2>
                       {g.description && (
                         <p className="mt-1 text-xs text-ink/60 line-clamp-2 leading-relaxed">
                           {g.description}
@@ -560,11 +560,11 @@ export default function ManageGroups({ profile, onBack }) {
                         <div className="rounded-xl border border-line/70 bg-mist/30 p-3 space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-ink">
+                              <span className="text-xs font-medium text-ink">
                                 Assigned supervisors
                               </span>
                               {sups.length > 0 && (
-                                <span className="rounded-full bg-white border border-line px-2 py-0.5 text-[10px] font-bold text-ink/65">
+                                <span className="rounded-full bg-white border border-line px-2 py-0.5 text-[10px] font-medium tabular-nums text-ink/65">
                                   {sups.length}
                                 </span>
                               )}
@@ -575,7 +575,7 @@ export default function ManageGroups({ profile, onBack }) {
                                 setAssignTeacherId('')
                                 setAssignModalGroup(g)
                               }}
-                              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] font-bold text-brand hover:bg-brand hover:text-white hover:border-brand transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] font-medium text-brand hover:bg-brand hover:text-white hover:border-brand transition-colors cursor-pointer"
                             >
                               <PlusIcon className="h-3 w-3" />
                               <span>Assign</span>
@@ -594,10 +594,10 @@ export default function ManageGroups({ profile, onBack }) {
                                   className="flex items-center justify-between gap-2 rounded-lg bg-white border border-line/60 px-2.5 py-1.5"
                                 >
                                   <div className="min-w-0">
-                                    <p className="text-xs font-bold text-ink truncate">
+                                    <p className="text-xs font-medium text-ink truncate">
                                       {sup.teacher?.full_name || 'Teacher'}
                                     </p>
-                                    <p className="text-[10px] font-semibold text-brand">
+                                    <p className="text-[10px] font-medium text-brand">
                                       Supervisor {sup.supervisor_number}
                                     </p>
                                   </div>
@@ -626,7 +626,7 @@ export default function ManageGroups({ profile, onBack }) {
                     <button
                       type="button"
                       onClick={() => openBulkModal(g.id)}
-                      className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                      className="text-xs font-medium text-brand hover:underline cursor-pointer"
                     >
                       Assign students →
                     </button>
@@ -666,7 +666,7 @@ export default function ManageGroups({ profile, onBack }) {
                 <UsersIcon className="h-5 w-5" />
               </span>
               <div>
-                <h4 className="text-sm font-bold text-amber-900">
+                <h4 className="text-sm font-medium text-amber-900">
                   {unassignedStudents.length} unassigned {unassignedStudents.length === 1 ? 'student' : 'students'}
                 </h4>
                 <p className="text-xs text-amber-700/90">
@@ -682,7 +682,7 @@ export default function ManageGroups({ profile, onBack }) {
                 setBulkSearch('')
                 setBulkModalOpen(true)
               }}
-              className="min-h-[38px] rounded-lg bg-amber-800 px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-amber-900 transition-colors cursor-pointer"
+              className="min-h-[38px] rounded-lg bg-amber-800 px-3.5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-amber-900 transition-colors cursor-pointer"
             >
               Assign unassigned students
             </button>
@@ -699,7 +699,7 @@ export default function ManageGroups({ profile, onBack }) {
         >
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h3 className="text-lg font-black text-ink">
+              <h3 className="text-lg font-medium text-ink">
                 {groupModal.mode === 'create' ? 'Create Student Group' : 'Edit Group'}
               </h3>
               <button
@@ -713,7 +713,7 @@ export default function ManageGroups({ profile, onBack }) {
 
             <form onSubmit={handleSaveGroup} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-ink/75" htmlFor="group-name">
+                <label className="block text-xs font-medium text-ink/75" htmlFor="group-name">
                   Group name *
                 </label>
                 <input
@@ -724,12 +724,12 @@ export default function ManageGroups({ profile, onBack }) {
                   placeholder="e.g. Group Alpha, Tribe of Judah"
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink focus:border-brand"
+                  className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-medium text-ink focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink/75" htmlFor="group-desc">
+                <label className="block text-xs font-medium text-ink/75" htmlFor="group-desc">
                   Description (optional)
                 </label>
                 <textarea
@@ -743,14 +743,14 @@ export default function ManageGroups({ profile, onBack }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink/75" htmlFor="group-teacher">
+                <label className="block text-xs font-medium text-ink/75" htmlFor="group-teacher">
                   Lead teacher
                 </label>
                 <select
                   id="group-teacher"
                   value={groupLeadId}
                   onChange={(e) => setGroupLeadId(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink focus:border-brand"
+                  className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-medium text-ink focus:border-brand"
                 >
                   <option value="">No lead teacher assigned</option>
                   {teachers.map((t) => (
@@ -763,7 +763,7 @@ export default function ManageGroups({ profile, onBack }) {
 
               {/* Group Colour Palette Picker */}
               <div>
-                <label className="block text-xs font-semibold text-ink/75">
+                <label className="block text-xs font-medium text-ink/75">
                   Group badge colour
                 </label>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -792,7 +792,7 @@ export default function ManageGroups({ profile, onBack }) {
               </div>
 
               {groupFormError && (
-                <p className="rounded-lg bg-red-50 p-2.5 text-xs font-bold text-red-700">
+                <p className="rounded-lg bg-red-50 p-2.5 text-xs font-medium text-red-700">
                   {groupFormError}
                 </p>
               )}
@@ -801,14 +801,14 @@ export default function ManageGroups({ profile, onBack }) {
                 <button
                   type="button"
                   onClick={() => setGroupModal(null)}
-                  className="min-h-[40px] rounded-lg border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+                  className="min-h-[40px] rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink/70 hover:bg-mist cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionBusy}
-                  className="min-h-[40px] rounded-lg bg-brand px-5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark disabled:opacity-60 cursor-pointer"
+                  className="min-h-[40px] rounded-lg bg-brand px-5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-brand-dark disabled:opacity-60 cursor-pointer"
                 >
                   {actionBusy ? 'Saving…' : groupModal.mode === 'create' ? 'Create group' : 'Save changes'}
                 </button>
@@ -829,7 +829,7 @@ export default function ManageGroups({ profile, onBack }) {
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-line p-5">
               <div>
-                <h3 className="text-lg font-black text-ink">Bulk Assign Students</h3>
+                <h3 className="text-lg font-medium text-ink">Bulk Assign Students</h3>
                 <p className="text-xs text-ink/60">
                   Select multiple students and assign or reassign them to a group in one step.
                 </p>
@@ -847,13 +847,13 @@ export default function ManageGroups({ profile, onBack }) {
             <div className="bg-mist/50 border-b border-line p-4 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex-1 min-w-[200px]">
-                  <label className="block text-xs font-semibold text-ink/70">
+                  <label className="block text-xs font-medium text-ink/70">
                     Assign selected students to:
                   </label>
                   <select
                     value={targetGroupId}
                     onChange={(e) => setTargetGroupId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs sm:text-sm font-bold text-ink focus:border-brand"
+                    className="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs sm:text-sm font-medium text-ink focus:border-brand"
                   >
                     <option value="">Select target group…</option>
                     {groups.map((g) => (
@@ -870,7 +870,7 @@ export default function ManageGroups({ profile, onBack }) {
                     type="button"
                     onClick={handleExecuteBulkAssignment}
                     disabled={actionBusy || selectedStudentIds.size === 0 || !targetGroupId}
-                    className="min-h-[40px] rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-brand-dark active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                    className="min-h-[40px] rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-2xs hover:bg-brand-dark active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
                   >
                     {actionBusy
                       ? 'Assigning…'
@@ -897,7 +897,7 @@ export default function ManageGroups({ profile, onBack }) {
                 <select
                   value={bulkFilterGroup}
                   onChange={(e) => setBulkFilterGroup(e.target.value)}
-                  className="min-h-[38px] rounded-lg border border-line bg-white px-2.5 py-2 text-xs font-semibold text-ink"
+                  className="min-h-[38px] rounded-lg border border-line bg-white px-2.5 py-2 text-xs font-medium text-ink"
                 >
                   <option value="all">Filter: All Students</option>
                   <option value="unassigned">Filter: Unassigned Only ({unassignedStudents.length})</option>
@@ -912,7 +912,7 @@ export default function ManageGroups({ profile, onBack }) {
                 <button
                   type="button"
                   onClick={handleSelectAllFiltered}
-                  className="min-h-[38px] inline-flex items-center font-bold text-brand hover:underline cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center font-medium text-brand hover:underline cursor-pointer"
                 >
                   Select / Deselect all ({filteredBulkStudents.length})
                 </button>
@@ -945,7 +945,7 @@ export default function ManageGroups({ profile, onBack }) {
                           className="h-4 w-4 rounded border-line text-brand focus:ring-brand cursor-pointer"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-ink truncate">
+                          <p className="text-xs sm:text-sm font-medium text-ink truncate">
                             {s.full_name}
                           </p>
                           <p className="text-[11px] text-ink/60">
@@ -958,7 +958,7 @@ export default function ManageGroups({ profile, onBack }) {
                         {currentGroup ? (
                           <GroupBadge group={currentGroup} size="xs" />
                         ) : (
-                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
+                          <span className="text-[10px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">
                             Unassigned
                           </span>
                         )}
@@ -971,13 +971,13 @@ export default function ManageGroups({ profile, onBack }) {
 
             {/* Modal Footer */}
             <div className="flex items-center justify-between border-t border-line p-4">
-              <span className="text-xs font-semibold text-ink/60">
-                Selected: <strong className="text-ink font-bold">{selectedStudentIds.size}</strong> of {filteredBulkStudents.length}
+              <span className="text-xs font-medium text-ink/60">
+                Selected: <strong className="text-ink font-medium">{selectedStudentIds.size}</strong> of {filteredBulkStudents.length}
               </span>
               <button
                 type="button"
                 onClick={() => setBulkModalOpen(false)}
-                className="min-h-[38px] rounded-lg border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+                className="min-h-[38px] rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink/70 hover:bg-mist cursor-pointer"
               >
                 Done
               </button>
@@ -1001,7 +1001,7 @@ export default function ManageGroups({ profile, onBack }) {
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
-                <h3 className="text-lg font-black text-ink">Assign Supervisor</h3>
+                <h3 className="text-lg font-medium text-ink">Assign Supervisor</h3>
                 <p className="text-xs text-ink/60">
                   Add a teacher to <strong>{assignModalGroup.name}</strong>
                 </p>
@@ -1016,7 +1016,7 @@ export default function ManageGroups({ profile, onBack }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink/75" htmlFor="assign-sup-select">
+              <label className="block text-xs font-medium text-ink/75" htmlFor="assign-sup-select">
                 Select Teacher *
               </label>
               <select
@@ -1024,7 +1024,7 @@ export default function ManageGroups({ profile, onBack }) {
                 required
                 value={assignTeacherId}
                 onChange={(e) => setAssignTeacherId(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-semibold text-ink focus:border-brand"
+                className="mt-1.5 w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm font-medium text-ink focus:border-brand"
               >
                 <option value="">Choose a teacher…</option>
                 {teachers
@@ -1046,14 +1046,14 @@ export default function ManageGroups({ profile, onBack }) {
               <button
                 type="button"
                 onClick={() => setAssignModalGroup(null)}
-                className="rounded-lg border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+                className="rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink/70 hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={actionBusy || !assignTeacherId}
-                className="rounded-lg bg-brand px-5 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+                className="rounded-lg bg-brand px-5 py-2 text-xs font-medium text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
               >
                 {actionBusy ? 'Assigning…' : 'Assign Supervisor'}
               </button>
@@ -1070,9 +1070,9 @@ export default function ManageGroups({ profile, onBack }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-xs animate-in fade-in"
         >
           <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl space-y-4">
-            <h3 className="text-lg font-black text-ink">Delete Student Group?</h3>
+            <h3 className="text-lg font-medium text-ink">Delete Student Group?</h3>
             <p className="text-xs text-ink/70 leading-relaxed">
-              Are you sure you want to delete <strong className="text-ink font-bold">&quot;{deleteModalGroup.name}&quot;</strong>?
+              Are you sure you want to delete <strong className="text-ink font-medium">&quot;{deleteModalGroup.name}&quot;</strong>?
             </p>
             <p className="text-xs text-ink/60 bg-mist p-3 rounded-lg border border-line">
               Students assigned to this group will not be deleted; they will simply become <strong>Unassigned</strong>. Historical attendance records will remain intact.
@@ -1081,7 +1081,7 @@ export default function ManageGroups({ profile, onBack }) {
               <button
                 type="button"
                 onClick={() => setDeleteModalGroup(null)}
-                className="min-h-[40px] rounded-lg border border-line px-4 py-2 text-xs font-bold text-ink/70 hover:bg-mist cursor-pointer"
+                className="min-h-[40px] rounded-lg border border-line px-4 py-2 text-xs font-medium text-ink/70 hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>
@@ -1089,7 +1089,7 @@ export default function ManageGroups({ profile, onBack }) {
                 type="button"
                 disabled={actionBusy}
                 onClick={() => handleDeleteGroup(deleteModalGroup)}
-                className="min-h-[40px] rounded-lg bg-red px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-red-800 disabled:opacity-60 cursor-pointer"
+                className="min-h-[40px] rounded-lg bg-red px-4 py-2 text-xs font-medium text-white shadow-2xs hover:bg-red-800 disabled:opacity-60 cursor-pointer"
               >
                 {actionBusy ? 'Deleting…' : 'Delete Group'}
               </button>

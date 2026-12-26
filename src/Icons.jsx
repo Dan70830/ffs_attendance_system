@@ -256,14 +256,14 @@ export const Brand = ({ onDark = false }) => {
   return (
     <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
       <span
-        className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl text-xs sm:text-sm font-extrabold shadow-2xs ${
+        className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl text-xs sm:text-sm font-medium shadow-2xs ${
           onDark ? 'bg-white text-brand' : 'bg-brand text-white'
         }`}
       >
         FFS
       </span>
       <span
-        className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
+        className={`text-sm sm:text-base font-medium tracking-tight truncate ${
           onDark ? 'text-white' : 'text-ink'
         }`}
       >

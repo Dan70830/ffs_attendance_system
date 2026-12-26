@@ -458,7 +458,7 @@ export default function ReportsPage({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>Back to Dashboard</span>
@@ -469,7 +469,7 @@ export default function ReportsPage({
         {/* Title & Role Info */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-black text-ink sm:text-3xl">
+            <h1 className="text-2xl font-semibold text-ink sm:text-3xl">
               Reports & Analytics
             </h1>
             <p className="mt-1 text-sm text-ink/65 sm:text-base">
@@ -478,7 +478,7 @@ export default function ReportsPage({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-3 py-1 text-xs font-bold text-brand">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/5 px-3 py-1 text-xs font-medium text-brand">
               <span className="h-2 w-2 rounded-full bg-brand" />
               Principal Access
             </span>
@@ -486,7 +486,7 @@ export default function ReportsPage({
         </div>
 
         {loading ? (
-          <div className="py-20 text-center text-sm font-semibold text-ink/60">
+          <div className="py-20 text-center text-sm font-medium text-ink/60">
             Loading attendance records and analytics…
           </div>
         ) : (
@@ -494,32 +494,32 @@ export default function ReportsPage({
             {/* 4 Metric Summary Cards */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               <div className="rounded-xl border border-line bg-white p-4 shadow-xs sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-ink/70">
+                <div className="flex items-center gap-2 text-xs font-medium text-ink/70">
                   <UsersIcon className="h-4 w-4 text-brand" /> Active Students
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
+                <p className="mt-2 text-2xl font-medium tabular-nums text-ink sm:text-3xl">
                   {totalActiveStudents}
                 </p>
-                <p className="mt-1 text-xs text-ink/65">{totalCheckIns} check-ins recorded</p>
+                <p className="mt-1 text-xs tabular-nums text-ink/65">{totalCheckIns} check-ins recorded</p>
               </div>
 
               <div className="rounded-xl border border-line bg-white p-4 shadow-xs sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-ink/70">
+                <div className="flex items-center gap-2 text-xs font-medium text-ink/70">
                   <CalendarIcon className="h-4 w-4 text-brand" /> Events Held
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
+                <p className="mt-2 text-2xl font-medium tabular-nums text-ink sm:text-3xl">
                   {totalEventsCount}
                 </p>
                 <p className="mt-1 text-xs text-ink/65">Total tracked sessions</p>
               </div>
 
               <div className="rounded-xl border border-line bg-white p-4 shadow-xs sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-ink/70">
+                <div className="flex items-center gap-2 text-xs font-medium text-ink/70">
                   <CheckIcon className="h-4 w-4 text-ok" /> Avg. Turnout
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-ink sm:text-3xl">
+                <p className="mt-2 text-2xl font-medium tabular-nums text-ink sm:text-3xl">
                   {avgAttendancePerEvent}{' '}
-                  <span className="text-sm font-semibold text-ink/55 sm:text-base">
+                  <span className="text-sm font-medium tabular-nums text-ink/55 sm:text-base">
                     ({avgRatePerEvent}%)
                   </span>
                 </p>
@@ -527,10 +527,10 @@ export default function ReportsPage({
               </div>
 
               <div className="rounded-xl border border-line bg-white p-4 shadow-xs sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-ink/70">
+                <div className="flex items-center gap-2 text-xs font-medium text-ink/70">
                   <AlertCircleIcon className="h-4 w-4 text-sun" /> Follow-up Needed
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-amber-700 sm:text-3xl">
+                <p className="mt-2 text-2xl font-medium tabular-nums text-amber-700 sm:text-3xl">
                   {followUpStudents.length}
                 </p>
                 <p className="mt-1 text-xs text-ink/65">Missed 2+ recent events</p>
@@ -543,7 +543,7 @@ export default function ReportsPage({
                 <button
                   type="button"
                   onClick={() => setActiveTab('classes')}
-                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-medium tabular-nums transition-all cursor-pointer ${
                     activeTab === 'classes'
                       ? 'bg-brand text-white shadow-xs'
                       : 'bg-white text-ink/70 hover:bg-mist'
@@ -554,7 +554,7 @@ export default function ReportsPage({
                 <button
                   type="button"
                   onClick={() => setActiveTab('events')}
-                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-medium tabular-nums transition-all cursor-pointer ${
                     activeTab === 'events'
                       ? 'bg-brand text-white shadow-xs'
                       : 'bg-white text-ink/70 hover:bg-mist'
@@ -565,7 +565,7 @@ export default function ReportsPage({
                 <button
                   type="button"
                   onClick={() => setActiveTab('students')}
-                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-medium tabular-nums transition-all cursor-pointer ${
                     activeTab === 'students'
                       ? 'bg-brand text-white shadow-xs'
                       : 'bg-white text-ink/70 hover:bg-mist'
@@ -576,7 +576,7 @@ export default function ReportsPage({
                 <button
                   type="button"
                   onClick={() => setActiveTab('followup')}
-                  className={`relative min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`relative min-h-[40px] rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                     activeTab === 'followup'
                       ? 'bg-brand text-white shadow-xs'
                       : 'bg-white text-ink/70 hover:bg-mist'
@@ -584,7 +584,7 @@ export default function ReportsPage({
                 >
                   Needs follow-up
                   {followUpStudents.length > 0 && (
-                    <span className="ml-2 inline-flex h-5 items-center justify-center rounded-full bg-sun px-1.5 text-xs font-black text-ink">
+                    <span className="ml-2 inline-flex h-5 items-center justify-center rounded-full bg-sun px-1.5 text-xs font-medium tabular-nums text-ink">
                       {followUpStudents.length}
                     </span>
                   )}
@@ -593,11 +593,11 @@ export default function ReportsPage({
 
               {/* Time Range Filter (For Student Rates & Events) */}
               <div className="flex items-center gap-2 text-xs sm:text-sm">
-                <span className="font-semibold text-ink/60">Scope:</span>
+                <span className="font-medium text-ink/60">Scope:</span>
                 <select
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
-                  className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-bold text-ink shadow-2xs"
+                  className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-ink shadow-2xs"
                 >
                   <option value="all">All time</option>
                   <option value="30days">Last 30 days</option>
@@ -611,7 +611,7 @@ export default function ReportsPage({
               <div className="space-y-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-xl font-extrabold text-ink">
+                    <h2 className="text-xl font-medium text-ink">
                       Class Attendance Analytics
                     </h2>
                     <p className="mt-0.5 text-xs text-ink/60">
@@ -624,7 +624,7 @@ export default function ReportsPage({
                       <button
                         type="button"
                         onClick={exportClassAnalytics}
-                        className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-mist cursor-pointer shadow-2xs"
+                        className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-mist cursor-pointer shadow-2xs"
                       >
                         <DownloadIcon className="h-4 w-4" /> Export class CSV
                       </button>
@@ -642,37 +642,37 @@ export default function ReportsPage({
                 {/* 3 Class Key Highlights */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-line bg-white p-3.5 shadow-2xs">
-                    <span className="text-[11px] font-bold text-ink/50 uppercase tracking-wide">
+                    <span className="text-[11px] font-medium text-ink/50 uppercase tracking-wide">
                       Highest Attendance
                     </span>
-                    <p className="mt-1 text-base font-black text-ink truncate">
+                    <p className="mt-1 text-base font-medium text-ink truncate">
                       {topClassSession ? topClassSession.title : 'None'}
                     </p>
-                    <p className="text-xs font-semibold text-ok mt-0.5">
+                    <p className="text-xs font-medium tabular-nums text-ok mt-0.5">
                       {topClassSession ? `${topClassSession.presentCount} students (${topClassSession.rate}%)` : '-'}
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-line bg-white p-3.5 shadow-2xs">
-                    <span className="text-[11px] font-bold text-ink/50 uppercase tracking-wide">
+                    <span className="text-[11px] font-medium text-ink/50 uppercase tracking-wide">
                       Latest Class Headcount
                     </span>
-                    <p className="mt-1 text-base font-black text-ink truncate">
+                    <p className="mt-1 text-base font-medium text-ink truncate">
                       {latestClassSession ? latestClassSession.title : 'None'}
                     </p>
-                    <p className="text-xs font-semibold text-brand mt-0.5">
+                    <p className="text-xs font-medium tabular-nums text-brand mt-0.5">
                       {latestClassSession ? `${latestClassSession.presentCount} students present` : '-'}
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-line bg-white p-3.5 shadow-2xs">
-                    <span className="text-xs font-bold text-ink/50 uppercase tracking-wide">
+                    <span className="text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Average Class Headcount
                     </span>
-                    <p className="mt-1 text-lg font-black text-ink">
+                    <p className="mt-1 text-lg font-medium tabular-nums text-ink">
                       {avgAttendancePerEvent} Students
                     </p>
-                    <p className="text-xs font-semibold text-ink/60 mt-0.5">
+                    <p className="text-xs tabular-nums text-ink/60 mt-0.5">
                       {avgRatePerEvent}% average class turnout
                     </p>
                   </div>
@@ -682,7 +682,7 @@ export default function ReportsPage({
                 <div className="rounded-2xl border border-line bg-white p-5 shadow-2xs sm:p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-base font-extrabold text-ink">
+                      <h3 className="text-base font-medium text-ink">
                         Class Session Headcount Log
                       </h3>
                       <p className="text-xs text-ink/50 mt-0.5">
@@ -693,7 +693,7 @@ export default function ReportsPage({
 
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-line bg-mist/60 text-xs font-extrabold text-ink/60">
+                      <thead className="border-b border-line bg-mist/60 text-xs font-medium text-ink/60">
                         <tr>
                           <th className="px-5 py-3.5">Class / Session</th>
                           <th className="px-4 py-3.5">Date</th>
@@ -714,15 +714,15 @@ export default function ReportsPage({
                           // Display in reverse chronological order for the table
                           [...classSessions].reverse().map((session) => (
                             <tr key={session.id} className="transition-colors hover:bg-mist/40">
-                              <td className="px-5 py-3.5 font-extrabold text-ink">
+                              <td className="px-5 py-3.5 font-medium text-ink">
                                 {session.title}
                               </td>
-                              <td className="px-4 py-3.5 text-xs font-semibold text-ink/70">
+                              <td className="px-4 py-3.5 text-xs font-medium text-ink/70">
                                 {formatLagosDate(session.event_date)}
                               </td>
                               <td className="px-4 py-3.5">
                                 <span
-                                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                                     session.status === 'open'
                                       ? 'bg-ok/15 text-ok'
                                       : 'bg-mist text-ink/60'
@@ -731,17 +731,17 @@ export default function ReportsPage({
                                   {session.status}
                                 </span>
                               </td>
-                              <td className="px-4 py-3.5 text-center font-black text-ink">
+                              <td className="px-4 py-3.5 text-center font-medium tabular-nums text-ink">
                                 <span className="text-base text-brand">
                                   {session.presentCount}
                                 </span>{' '}
-                                <span className="text-xs font-bold text-ink/50">
+                                <span className="text-xs font-medium text-ink/50">
                                   / {session.totalStudents}
                                 </span>
                               </td>
                               <td className="px-4 py-3.5 text-right">
                                 <span
-                                  className={`inline-block min-w-[44px] rounded-md px-2 py-0.5 text-xs font-black ${
+                                  className={`inline-block min-w-[44px] rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${
                                     session.rate >= 75
                                       ? 'bg-ok/15 text-ok'
                                       : session.rate >= 50
@@ -756,7 +756,7 @@ export default function ReportsPage({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedEventId(session.id)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-mist/80 px-2.5 py-1 text-xs font-bold text-ink hover:bg-line/40 transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-mist/80 px-2.5 py-1 text-xs font-medium text-ink hover:bg-line/40 transition-colors cursor-pointer"
                                 >
                                   <span>View who came</span>
                                   <ChevronRightIcon className="h-3 w-3 text-ink/60" />
@@ -777,7 +777,7 @@ export default function ReportsPage({
               <div className="space-y-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-xl font-extrabold text-ink">
+                    <h2 className="text-xl font-medium text-ink">
                       Attendance Per Event
                     </h2>
                     <p className="mt-0.5 text-xs text-ink/60">
@@ -788,7 +788,7 @@ export default function ReportsPage({
                     <button
                       type="button"
                       onClick={exportEventsSummary}
-                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-mist"
+                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-mist"
                     >
                       <DownloadIcon className="h-4 w-4" /> Export events CSV
                     </button>
@@ -819,11 +819,11 @@ export default function ReportsPage({
                         >
                           <div>
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold uppercase text-ink/50">
+                              <span className="text-xs font-medium uppercase text-ink/50">
                                 {formatLagosDate(evt.event_date)}
                               </span>
                               <span
-                                className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                                   evt.status === 'open'
                                     ? 'bg-ok/15 text-ok'
                                     : 'bg-mist text-ink/60'
@@ -832,23 +832,23 @@ export default function ReportsPage({
                                 {evt.status}
                               </span>
                             </div>
-                            <h3 className="mt-2 text-lg font-extrabold text-ink">
+                            <h3 className="mt-2 text-lg font-medium text-ink">
                               {evt.title}
                             </h3>
                           </div>
 
                           <div className="mt-5 border-t border-line pt-4">
-                            <div className="flex items-baseline justify-between">
+                            <div className="flex items-baseline justify-between tabular-nums">
                               <div>
-                                <span className="text-2xl font-black text-ink">
+                                <span className="text-2xl font-medium text-ink">
                                   {presentCount}
                                 </span>
-                                <span className="ml-1 text-xs font-bold text-ink/50">
+                                <span className="ml-1 text-xs font-medium text-ink/50">
                                   / {totalActiveStudents} present
                                 </span>
                               </div>
                               <span
-                                className={`text-sm font-black ${
+                                className={`text-sm font-medium ${
                                   rate >= 75
                                     ? 'text-ok'
                                     : rate >= 50
@@ -874,7 +874,7 @@ export default function ReportsPage({
                               <button
                                 type="button"
                                 onClick={() => setSelectedEventId(evt.id)}
-                                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand/10 py-2 text-xs font-bold text-brand hover:bg-brand/20"
+                                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand/10 py-2 text-xs font-medium text-brand hover:bg-brand/20"
                               >
                                 View who came / missed
                                 <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -894,7 +894,7 @@ export default function ReportsPage({
               <div className="space-y-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-xl font-extrabold text-ink">
+                    <h2 className="text-xl font-medium text-ink">
                       Student Consistency & Attendance Rate
                     </h2>
                     <p className="mt-0.5 text-xs text-ink/60">
@@ -906,7 +906,7 @@ export default function ReportsPage({
                     <button
                       type="button"
                       onClick={exportStudentRates}
-                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-mist"
+                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-mist"
                     >
                       <DownloadIcon className="h-4 w-4" /> Export rates CSV
                     </button>
@@ -931,7 +931,7 @@ export default function ReportsPage({
                         <button
                           type="button"
                           onClick={() => setStudentSearch('')}
-                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-bold text-ink/40 hover:text-ink cursor-pointer"
+                          className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-ink/40 hover:text-ink cursor-pointer"
                         >
                           Clear
                         </button>
@@ -942,7 +942,7 @@ export default function ReportsPage({
                       value={rateSort}
                       onChange={(e) => setRateSort(e.target.value)}
                       aria-label="Sort by attendance rate"
-                      className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs font-bold text-ink focus:border-brand focus:outline-hidden cursor-pointer"
+                      className="rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs font-medium text-ink focus:border-brand focus:outline-hidden cursor-pointer"
                     >
                       <option value="default">Sort: Name (A–Z)</option>
                       <option value="desc">Sort: Highest Rate First</option>
@@ -975,7 +975,7 @@ export default function ReportsPage({
                         key={pill.id}
                         type="button"
                         onClick={() => setRateFilter(pill.id)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                        className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                           rateFilter === pill.id
                             ? 'bg-brand text-white shadow-2xs'
                             : 'bg-white border border-line text-ink/70 hover:bg-mist'
@@ -991,7 +991,7 @@ export default function ReportsPage({
                 <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-line bg-mist/60 text-xs font-extrabold text-ink/60">
+                      <thead className="border-b border-line bg-mist/60 text-xs font-medium text-ink/60">
                         <tr>
                           <th className="px-5 py-3.5">Student</th>
                           <th className="px-4 py-3.5">Group</th>
@@ -1015,7 +1015,7 @@ export default function ReportsPage({
                               onClick={() => onSelectStudent && onSelectStudent(s.id)}
                               className="cursor-pointer transition-colors hover:bg-mist/40"
                             >
-                              <td className="px-5 py-3.5 font-bold text-ink">
+                              <td className="px-5 py-3.5 font-medium text-ink">
                                 <div className="flex items-center gap-2.5">
                                   <StudentAvatar
                                     name={s.full_name}
@@ -1031,7 +1031,7 @@ export default function ReportsPage({
                               </td>
                               <td className="px-4 py-3.5 text-ink/70">
                                 {s.matric_no ? (
-                                  <span className="font-semibold text-brand">
+                                  <span className="font-medium tabular-nums text-brand">
                                     {s.matric_no}
                                   </span>
                                 ) : (
@@ -1043,7 +1043,7 @@ export default function ReportsPage({
                               <td className="px-4 py-3.5 text-xs text-ink/60">
                                 {s.detail || '-'}
                               </td>
-                              <td className="px-4 py-3.5 text-center font-extrabold text-ink">
+                              <td className="px-4 py-3.5 text-center font-medium tabular-nums text-ink">
                                 {s.attendedCount} / {s.totalCount}
                               </td>
                               <td className="px-4 py-3.5 text-right">
@@ -1061,7 +1061,7 @@ export default function ReportsPage({
                                     />
                                   </div>
                                   <span
-                                    className={`inline-block min-w-[44px] rounded-md px-2 py-0.5 text-xs font-black ${
+                                    className={`inline-block min-w-[44px] rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${
                                       s.rate >= 80
                                         ? 'bg-ok/15 text-ok'
                                         : s.rate >= 50
@@ -1088,7 +1088,7 @@ export default function ReportsPage({
               <div className="space-y-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-xl font-extrabold text-ink">
+                    <h2 className="text-xl font-medium text-ink">
                       Follow-up List: Consecutive Absences
                     </h2>
                     <p className="mt-0.5 text-xs text-ink/60">
@@ -1100,7 +1100,7 @@ export default function ReportsPage({
                     <button
                       type="button"
                       onClick={exportFollowUpList}
-                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-mist"
+                      className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-mist"
                     >
                       <DownloadIcon className="h-4 w-4" /> Export follow-up list
                     </button>
@@ -1112,7 +1112,7 @@ export default function ReportsPage({
                     <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-ok/10 text-ok">
                       <CheckIcon className="h-6 w-6" />
                     </span>
-                    <h3 className="mt-3 text-base font-extrabold text-ink">
+                    <h3 className="mt-3 text-base font-medium text-ink">
                       Great attendance consistency!
                     </h3>
                     <p className="mt-1 text-xs text-ink/60">
@@ -1128,12 +1128,12 @@ export default function ReportsPage({
                       >
                         <div>
                           <div className="flex items-center justify-between">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-sun/20 px-2.5 py-1 text-xs font-black text-ink">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-sun/20 px-2.5 py-1 text-xs font-medium tabular-nums text-ink">
                               <AlertCircleIcon className="h-3.5 w-3.5 text-sun" />
                               Missed {consecutiveMisses} in a row
                             </span>
                             {student.matric_no && (
-                              <span className="text-xs font-semibold text-brand">
+                              <span className="text-xs font-medium tabular-nums text-brand">
                                 {student.matric_no}
                               </span>
                             )}
@@ -1147,7 +1147,7 @@ export default function ReportsPage({
                               size="sm"
                             />
                             <div className="flex flex-wrap items-center gap-2 min-w-0">
-                              <h3 className="text-lg font-extrabold text-ink truncate">
+                              <h3 className="text-lg font-medium text-ink truncate">
                                 {student.full_name}
                               </h3>
                               <GroupBadge group={student.student_groups} size="xs" />
@@ -1162,9 +1162,9 @@ export default function ReportsPage({
 
                         <div className="mt-4 border-t border-line pt-3 text-xs text-ink/70">
                           <p>
-                            <span className="font-semibold text-ink/50">Last seen:</span>{' '}
+                            <span className="font-medium text-ink/50">Last seen:</span>{' '}
                             {lastAttended ? (
-                              <span className="font-bold text-ink">
+                              <span className="font-medium text-ink">
                                 {lastAttended.title} ({formatLagosDate(lastAttended.event_date)})
                               </span>
                             ) : (
@@ -1181,7 +1181,7 @@ export default function ReportsPage({
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+                                className="flex flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2 px-3 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
                               >
                                 <WhatsAppIcon className="h-3.5 w-3.5" />
                                 <span>WhatsApp DM</span>
@@ -1190,7 +1190,7 @@ export default function ReportsPage({
                             <button
                               type="button"
                               onClick={() => onSelectStudent && onSelectStudent(student.id)}
-                              className="flex flex-1 min-w-[140px] items-center justify-center gap-1 rounded-lg border border-line bg-mist/60 py-2 px-3 text-xs font-bold text-ink hover:bg-mist cursor-pointer"
+                              className="flex flex-1 min-w-[140px] items-center justify-center gap-1 rounded-lg border border-line bg-mist/60 py-2 px-3 text-xs font-medium text-ink hover:bg-mist cursor-pointer"
                             >
                               View student history <ChevronRightIcon className="h-3.5 w-3.5" />
                             </button>
@@ -1221,10 +1221,10 @@ export default function ReportsPage({
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-line p-5 sm:p-6">
               <div>
-                <span className="text-xs font-bold uppercase text-ink/50">
+                <span className="text-xs font-medium uppercase text-ink/50">
                   {formatLagosDate(selectedEventData.event.event_date)}
                 </span>
-                <h2 className="mt-1 text-xl font-black text-ink sm:text-2xl">
+                <h2 className="mt-1 text-xl font-medium text-ink sm:text-2xl">
                   {selectedEventData.event.title}
                 </h2>
                 <p className="mt-1 text-xs text-ink/60">
@@ -1236,7 +1236,7 @@ export default function ReportsPage({
                 <button
                   type="button"
                   onClick={() => exportSingleEvent(selectedEventData)}
-                  className="rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-bold text-ink hover:bg-line/40 cursor-pointer"
+                  className="rounded-lg border border-line bg-mist px-3 py-1.5 text-xs font-medium text-ink hover:bg-line/40 cursor-pointer"
                 >
                   <DownloadIcon className="inline h-3.5 w-3.5" /> CSV
                 </button>
@@ -1255,7 +1255,7 @@ export default function ReportsPage({
               {/* Present List */}
               <div className="rounded-xl border border-line bg-mist/30 p-4">
                 <div className="flex items-center justify-between border-b border-line pb-2">
-                  <h3 className="text-sm font-extrabold text-ok">
+                  <h3 className="text-sm font-medium text-ok">
                     Present ({selectedEventData.present.length})
                   </h3>
                 </div>
@@ -1266,7 +1266,7 @@ export default function ReportsPage({
                     {selectedEventData.present.map(({ student, record }) => (
                       <li key={student.id} className="py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-bold text-ink">{student.full_name}</p>
+                          <p className="font-medium text-ink">{student.full_name}</p>
                           <GroupBadge group={record.student_groups || student.student_groups} size="xs" />
                         </div>
                         <p className="text-xs text-ink/60">
@@ -1282,18 +1282,18 @@ export default function ReportsPage({
               {/* Absent List */}
               <div className="mt-4 rounded-xl border border-line bg-mist/30 p-4 sm:mt-0">
                 <div className="flex items-center justify-between border-b border-line pb-2">
-                  <h3 className="text-sm font-extrabold text-ink/70">
+                  <h3 className="text-sm font-medium text-ink/70">
                     Absent ({selectedEventData.absent.length})
                   </h3>
                 </div>
                 {selectedEventData.absent.length === 0 ? (
-                  <p className="mt-3 text-xs text-ok font-semibold">100% attendance! Nobody was absent.</p>
+                  <p className="mt-3 text-xs text-ok font-medium">100% attendance! Nobody was absent.</p>
                 ) : (
                   <ul className="mt-3 divide-y divide-line/60">
                     {selectedEventData.absent.map((student) => (
                       <li key={student.id} className="py-2.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-bold text-ink">{student.full_name}</p>
+                          <p className="font-medium text-ink">{student.full_name}</p>
                           <GroupBadge group={student.student_groups} size="xs" />
                         </div>
                         <p className="text-xs text-ink/60">
@@ -1316,14 +1316,14 @@ export default function ReportsPage({
                   setSelectedEventId(null)
                   onSelectEvent && onSelectEvent(evt)
                 }}
-                className="text-xs font-extrabold text-brand hover:underline"
+                className="text-xs font-medium text-brand hover:underline"
               >
                 Go to event page →
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedEventId(null)}
-                className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:bg-mist"
+                className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-medium text-ink hover:bg-mist"
               >
                 Close
               </button>

@@ -75,7 +75,7 @@ export default function WaitingApproval({ profile, onRefresh, onSignOut }) {
           <Brand />
           <button
             onClick={onSignOut}
-            className="flex min-h-[40px] items-center gap-2 rounded-lg border border-line px-3.5 py-2 text-xs sm:text-sm font-semibold text-ink/75 hover:bg-mist transition-colors cursor-pointer"
+            className="flex min-h-[40px] items-center gap-2 rounded-lg border border-line px-3.5 py-2 text-xs sm:text-sm font-medium text-ink/75 hover:bg-mist transition-colors cursor-pointer"
           >
             <SignOutIcon className="h-4 w-4" /> Sign out
           </button>
@@ -88,11 +88,11 @@ export default function WaitingApproval({ profile, onRefresh, onSignOut }) {
             <ClockIcon className="h-6 w-6 text-ink/80" />
           </div>
 
-          <h1 className="mt-4 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
             Waiting for approval
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ink/70 sm:text-base">
-            Hello, <strong className="font-bold text-ink">{firstName}</strong>. Your teacher account
+            Hello, <strong className="font-medium text-ink">{firstName}</strong>. Your teacher account
             has been created and is waiting for principal approval before you can access student
             attendance records.
           </p>
@@ -104,22 +104,22 @@ export default function WaitingApproval({ profile, onRefresh, onSignOut }) {
                 <MailIcon className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="text-sm font-bold text-ink">Notify the Principals</h2>
+                <h2 className="text-sm font-medium text-ink">Notify the Principals</h2>
                 <p className="mt-0.5 text-xs text-ink/65 leading-relaxed">
                   Send a pre-formatted email to the school principals asking them to review and approve your account.
                 </p>
 
                 {principals.length > 0 && (
-                  <div className="mt-2.5 text-xs font-semibold text-ink/75">
+                  <div className="mt-2.5 text-xs font-medium text-ink/75">
                     Principals:{' '}
-                    <span className="font-bold text-brand">
+                    <span className="font-medium text-brand">
                       {principals.map((p) => p.full_name || p.email).join(', ')}
                     </span>
                   </div>
                 )}
 
                 {notifyStatus === 'sent' && (
-                  <div className="mt-3 flex items-center gap-2 rounded-lg bg-ok/10 border border-ok/25 p-2 text-xs font-semibold text-ok">
+                  <div className="mt-3 flex items-center gap-2 rounded-lg bg-ok/10 border border-ok/25 p-2 text-xs font-medium text-ok">
                     <CheckCircleIcon className="h-4 w-4 text-ok shrink-0" />
                     <span>Email client opened! Tap &quot;Send&quot; in your mail app.</span>
                   </div>
@@ -129,7 +129,7 @@ export default function WaitingApproval({ profile, onRefresh, onSignOut }) {
                   type="button"
                   onClick={handleNotifyPrincipals}
                   disabled={notifyStatus === 'sending'}
-                  className="mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer"
+                  className="mt-3.5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-xs sm:text-sm font-medium text-white shadow-xs hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer"
                 >
                   <MailIcon className="h-4 w-4" />
                   {notifyStatus === 'sent' ? 'Open email again' : 'Email Principals to Approve'}
@@ -152,13 +152,13 @@ export default function WaitingApproval({ profile, onRefresh, onSignOut }) {
             <button
               onClick={handleCheckAgain}
               disabled={checking}
-              className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-ink py-3 text-sm font-bold text-white shadow-xs hover:bg-ink/90 active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-ink py-3 text-sm font-medium text-white shadow-xs hover:bg-ink/90 active:scale-[0.99] disabled:opacity-60 transition-all cursor-pointer"
             >
               {checking ? 'Checking approval status…' : 'I have been approved (Check status)'}
             </button>
             <button
               onClick={onSignOut}
-              className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-line bg-white py-2.5 text-xs sm:text-sm font-semibold text-ink/70 hover:bg-mist transition-colors cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-line bg-white py-2.5 text-xs sm:text-sm font-medium text-ink/70 hover:bg-mist transition-colors cursor-pointer"
             >
               Sign out
             </button>

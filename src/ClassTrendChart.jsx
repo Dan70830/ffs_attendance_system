@@ -170,7 +170,7 @@ export default function ClassTrendChart({
   if (chartSessions.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-line bg-mist/30 p-10 text-center">
-        <p className="text-sm font-bold text-ink/70">No class sessions recorded yet</p>
+        <p className="text-sm font-medium text-ink/70">No class sessions recorded yet</p>
         <p className="mt-1 text-xs text-ink/50">
           Attendance trend will appear here as soon as class sessions are conducted.
         </p>
@@ -184,10 +184,10 @@ export default function ClassTrendChart({
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-black text-ink tracking-tight sm:text-lg">
+            <h3 className="text-base font-medium text-ink tracking-tight sm:text-lg">
               Class Attendance Trend
             </h3>
-            <span className="inline-flex items-center rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-bold text-ink/70">
+            <span className="inline-flex items-center rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-medium text-ink/70">
               {chartSessions.length} {chartSessions.length === 1 ? 'Session' : 'Sessions'}
             </span>
           </div>
@@ -199,11 +199,11 @@ export default function ClassTrendChart({
         {/* Filter & Theme controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Color theme pill */}
-          <div className="inline-flex items-center rounded-xl border border-line bg-mist/50 p-0.5 text-xs font-semibold">
+          <div className="inline-flex items-center rounded-xl border border-line bg-mist/50 p-0.5 text-xs font-medium">
             <button
               type="button"
               onClick={() => setAccentColor('amber')}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
                 accentColor === 'amber'
                   ? 'bg-amber-500 text-white shadow-2xs'
                   : 'text-ink/60 hover:text-ink'
@@ -214,7 +214,7 @@ export default function ClassTrendChart({
             <button
               type="button"
               onClick={() => setAccentColor('brand')}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all ${
                 accentColor === 'brand'
                   ? 'bg-brand text-white shadow-2xs'
                   : 'text-ink/60 hover:text-ink'
@@ -229,7 +229,7 @@ export default function ClassTrendChart({
             <select
               value={scopeFilter}
               onChange={(e) => setScopeFilter(e.target.value)}
-              className="appearance-none rounded-xl border border-line bg-white py-1.5 pl-3.5 pr-8 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer focus:border-brand focus:outline-hidden"
+              className="appearance-none rounded-xl border border-line bg-white py-1.5 pl-3.5 pr-8 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer focus:border-brand focus:outline-hidden"
             >
               <option value="5">Recent 5 Sessions</option>
               <option value="10">Recent 10 Sessions</option>
@@ -288,7 +288,7 @@ export default function ClassTrendChart({
                     x={marginLeft - 14}
                     y={y + 4}
                     textAnchor="end"
-                    className="fill-ink/45 text-[11px] font-semibold font-mono"
+                    className="fill-ink/45 text-[11px] font-medium font-mono"
                   >
                     {tick}
                   </text>
@@ -398,7 +398,7 @@ export default function ClassTrendChart({
                     y={marginTop + plotHeight + 20}
                     textAnchor="middle"
                     className={`text-[12px] transition-colors ${
-                      isActive ? 'fill-ink font-extrabold' : 'fill-ink/75 font-bold'
+                      isActive ? 'fill-ink font-medium' : 'fill-ink/75 font-medium'
                     }`}
                   >
                     {shortTitle}
@@ -410,7 +410,7 @@ export default function ClassTrendChart({
                     y={marginTop + plotHeight + 35}
                     textAnchor="middle"
                     className={`text-[10px] ${
-                      isActive ? 'fill-brand font-bold' : 'fill-ink/45 font-medium'
+                      isActive ? 'fill-brand font-medium' : 'fill-ink/45 font-medium'
                     }`}
                   >
                     {dateStr}
@@ -470,15 +470,15 @@ export default function ClassTrendChart({
                 </p>
 
                 {/* Headcount Number */}
-                <p className="text-base font-black text-white tracking-tight leading-none mt-0.5">
+                <p className="text-base font-medium tabular-nums text-white tracking-tight leading-none mt-0.5">
                   {activePoint.session.presentCount || 0}
-                  <span className="text-[10px] font-bold text-white/75 ml-1">
+                  <span className="text-[10px] font-medium text-white/75 ml-1">
                     {activePoint.session.presentCount === 1 ? 'Student' : 'Students'}
                   </span>
                 </p>
 
                 {/* Turnout rate or date */}
-                <div className="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-bold">
+                <div className="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-medium tabular-nums">
                   <span className="text-amber-400">
                     {activePoint.session.rate || 0}% turnout
                   </span>
@@ -509,16 +509,16 @@ export default function ClassTrendChart({
               style={{ backgroundColor: strokeColor }}
             />
             <div>
-              <p className="text-xs font-bold text-ink">
+              <p className="text-xs font-medium text-ink">
                 Selected Class:{' '}
-                <span className="font-extrabold text-brand">
+                <span className="font-medium text-brand">
                   {activePoint.session.title}
                 </span>{' '}
                 <span className="text-ink/50 font-normal">
                   ({formatLagosDateShort(activePoint.session.event_date)})
                 </span>
               </p>
-              <p className="text-[11px] text-ink/65">
+              <p className="text-[11px] tabular-nums text-ink/65">
                 {activePoint.session.presentCount} attended out of{' '}
                 {totalActiveStudents || activePoint.session.presentCount} registered
                 students ({activePoint.session.rate}% attendance rate).
@@ -530,7 +530,7 @@ export default function ClassTrendChart({
             <button
               type="button"
               onClick={() => onSelectSession(activePoint.session.id)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white border border-line px-3 py-1.5 text-xs font-bold text-ink hover:bg-mist transition-colors shadow-2xs cursor-pointer active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white border border-line px-3 py-1.5 text-xs font-medium text-ink hover:bg-mist transition-colors shadow-2xs cursor-pointer active:scale-95"
             >
               <span>View who came / missed</span>
               <span className="text-brand">→</span>

@@ -182,10 +182,10 @@ export default function Login() {
             </div>
 
             <div className="pt-2 sm:pt-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
                 Attendance Portal
               </span>
-              <h1 className="mt-3 text-2xl font-black leading-tight tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl xl:text-5xl">
+              <h1 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl xl:text-5xl">
                 Class Attendance for Firm Foundation School
               </h1>
               <p className="mt-2.5 max-w-md text-xs font-medium leading-relaxed text-white/90 drop-shadow-sm sm:text-sm lg:text-base">
@@ -215,7 +215,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => switchTab('signin')}
-                className={`flex-1 min-h-[40px] rounded-lg py-2 text-sm font-bold transition-all cursor-pointer ${
+                className={`flex-1 min-h-[40px] rounded-lg py-2 text-sm font-medium transition-all cursor-pointer ${
                   tab === 'signin'
                     ? 'bg-white text-ink shadow-xs'
                     : 'text-ink/65 hover:text-ink'
@@ -226,7 +226,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => switchTab('signup')}
-                className={`flex-1 min-h-[40px] rounded-lg py-2 text-sm font-bold transition-all cursor-pointer ${
+                className={`flex-1 min-h-[40px] rounded-lg py-2 text-sm font-medium transition-all cursor-pointer ${
                   tab === 'signup'
                     ? 'bg-white text-ink shadow-xs'
                     : 'text-ink/65 hover:text-ink'
@@ -239,7 +239,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => switchTab('signin')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-ink/70 hover:text-ink cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-ink/70 hover:text-ink cursor-pointer"
             >
               ← Back to sign in
             </button>
@@ -248,7 +248,7 @@ export default function Login() {
           {tab === 'signin' && (
             <form onSubmit={handleSignIn} className="mt-6 sm:mt-8">
               <div>
-                <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                <h2 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">
                   Sign in
                 </h2>
                 <p className="mt-1 text-sm text-ink/65">
@@ -258,7 +258,7 @@ export default function Login() {
 
               <div className="mt-6 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink/80" htmlFor="signin-email">
+                  <label className="block text-xs font-medium text-ink/80" htmlFor="signin-email">
                     Email address
                   </label>
                   <input
@@ -275,13 +275,13 @@ export default function Login() {
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-ink/80" htmlFor="signin-password">
+                    <label className="block text-xs font-medium text-ink/80" htmlFor="signin-password">
                       Password
                     </label>
                     <button
                       type="button"
                       onClick={() => switchTab('forgot')}
-                      className="text-xs font-semibold text-brand hover:underline cursor-pointer"
+                      className="text-xs font-medium text-brand hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -311,12 +311,12 @@ export default function Login() {
               </div>
 
               {error && (
-                <div className="mt-4 rounded-lg border border-red/25 bg-red/10 p-3 text-xs font-semibold text-red">
+                <div className="mt-4 rounded-lg border border-red/25 bg-red/10 p-3 text-xs font-medium text-red">
                   {error}
                 </div>
               )}
               {info && (
-                <div className="mt-4 rounded-lg border border-brand/25 bg-brand/10 p-3 text-xs font-semibold text-brand leading-relaxed">
+                <div className="mt-4 rounded-lg border border-brand/25 bg-brand/10 p-3 text-xs font-medium text-brand leading-relaxed">
                   {info}
                 </div>
               )}
@@ -324,7 +324,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-all hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand py-3 text-sm sm:text-base font-medium text-white shadow-sm transition-all hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 {busy ? 'Signing in…' : 'Sign in'}
               </button>
@@ -334,7 +334,7 @@ export default function Login() {
           {tab === 'signup' && (
             <form onSubmit={handleSignUp} className="mt-6 sm:mt-8">
               <div>
-                <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                <h2 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">
                   Create account
                 </h2>
                 <p className="mt-1 text-sm text-ink/65">
@@ -344,7 +344,7 @@ export default function Login() {
 
               <div className="mt-6 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-ink/80" htmlFor="signup-name">
+                  <label className="block text-xs font-medium text-ink/80" htmlFor="signup-name">
                     Full name
                   </label>
                   <input
@@ -360,7 +360,7 @@ export default function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink/80" htmlFor="signup-email">
+                  <label className="block text-xs font-medium text-ink/80" htmlFor="signup-email">
                     Email address
                   </label>
                   <input
@@ -376,7 +376,7 @@ export default function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-ink/80" htmlFor="signup-password">
+                  <label className="block text-xs font-medium text-ink/80" htmlFor="signup-password">
                     Password
                   </label>
                   <div className="relative mt-1.5">
@@ -405,7 +405,7 @@ export default function Login() {
               </div>
 
               {error && (
-                <div className="mt-4 rounded-lg border border-red/25 bg-red/10 p-3 text-xs font-semibold text-red">
+                <div className="mt-4 rounded-lg border border-red/25 bg-red/10 p-3 text-xs font-medium text-red">
                   {error}
                 </div>
               )}
@@ -413,7 +413,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-all hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand py-3 text-sm sm:text-base font-medium text-white shadow-sm transition-all hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 {busy ? 'Creating account…' : 'Create account'}
               </button>
@@ -423,14 +423,14 @@ export default function Login() {
           {tab === 'signup_success' && (
             <div className="mt-6 sm:mt-8 space-y-5">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-ok/30 bg-ok/10 px-3 py-1 text-xs font-bold text-ok">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-ok/30 bg-ok/10 px-3 py-1 text-xs font-medium text-ok">
                   <CheckCircleIcon className="h-4 w-4 text-ok" /> Account Created
                 </span>
-                <h2 className="mt-3 text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                <h2 className="mt-3 text-2xl font-medium tracking-tight text-ink sm:text-3xl">
                   Approval Required
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                  Welcome, <strong className="font-bold text-ink">{registeredName}</strong>. Your teacher account has been registered. Before you can record attendance, one of the school principals must approve your access.
+                  Welcome, <strong className="font-medium text-ink">{registeredName}</strong>. Your teacher account has been registered. Before you can record attendance, one of the school principals must approve your access.
                 </p>
               </div>
 
@@ -440,22 +440,22 @@ export default function Login() {
                     <MailIcon className="h-5 w-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-bold text-ink">Notify the Principals</h3>
+                    <h3 className="text-sm font-medium text-ink">Notify the Principals</h3>
                     <p className="mt-0.5 text-xs text-ink/65 leading-relaxed">
                       Click below to send a pre-formatted email to the principals requesting approval.
                     </p>
 
                     {principals.length > 0 && (
-                      <div className="mt-2 text-xs font-semibold text-ink/75">
+                      <div className="mt-2 text-xs font-medium text-ink/75">
                         Principals:{' '}
-                        <span className="font-bold text-brand">
+                        <span className="font-medium text-brand">
                           {principals.map((p) => p.full_name || p.email).join(', ')}
                         </span>
                       </div>
                     )}
 
                     {emailTriggered && (
-                      <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-ok/10 border border-ok/25 p-2 text-xs font-semibold text-ok">
+                      <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-ok/10 border border-ok/25 p-2 text-xs font-medium text-ok">
                         <CheckCircleIcon className="h-4 w-4 text-ok shrink-0" />
                         <span>Email app opened! Tap &quot;Send&quot; in your mail client.</span>
                       </div>
@@ -471,7 +471,7 @@ export default function Login() {
                         })
                         setEmailTriggered(true)
                       }}
-                      className="mt-3.5 flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-brand-dark active:scale-[0.99] transition-all cursor-pointer"
+                      className="mt-3.5 flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-xs hover:bg-brand-dark active:scale-[0.99] transition-all cursor-pointer"
                     >
                       <MailIcon className="h-4 w-4" />
                       {emailTriggered ? 'Open email again' : 'Email Principals to Approve'}
@@ -493,7 +493,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => switchTab('signin')}
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-ink py-3 text-sm font-bold text-white shadow-xs hover:bg-ink/90 active:scale-[0.99] transition-all cursor-pointer"
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-ink py-3 text-sm font-medium text-white shadow-xs hover:bg-ink/90 active:scale-[0.99] transition-all cursor-pointer"
                 >
                   Proceed to Sign in →
                 </button>
@@ -504,7 +504,7 @@ export default function Login() {
           {tab === 'forgot' && (
             <form onSubmit={handleForgotPassword} className="mt-6 sm:mt-8">
               <div>
-                <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                <h2 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">
                   Reset password
                 </h2>
                 <p className="mt-1 text-sm text-ink/65">
@@ -513,7 +513,7 @@ export default function Login() {
               </div>
 
               <div className="mt-6">
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="forgot-email">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="forgot-email">
                   Email address
                 </label>
                 <input
@@ -529,12 +529,12 @@ export default function Login() {
               </div>
 
               {error && (
-                <div className="mt-4 rounded-lg border border-red/25 bg-red/10 p-3 text-xs font-semibold text-red">
+                <div className="mt-4 rounded-lg border border-red/25 bg-red/10 p-3 text-xs font-medium text-red">
                   {error}
                 </div>
               )}
               {info && (
-                <div className="mt-4 rounded-lg border border-brand/25 bg-brand/10 p-3 text-xs font-semibold text-brand leading-relaxed">
+                <div className="mt-4 rounded-lg border border-brand/25 bg-brand/10 p-3 text-xs font-medium text-brand leading-relaxed">
                   {info}
                 </div>
               )}
@@ -542,7 +542,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand py-3 text-sm sm:text-base font-bold text-white shadow-sm transition-all hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand py-3 text-sm sm:text-base font-medium text-white shadow-sm transition-all hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 {busy ? 'Sending link…' : 'Send reset link'}
               </button>
@@ -550,7 +550,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => switchTab('signin')}
-                className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-lg border border-line py-2.5 text-sm font-semibold text-ink/75 transition-colors hover:bg-mist cursor-pointer"
+                className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-lg border border-line py-2.5 text-sm font-medium text-ink/75 transition-colors hover:bg-mist cursor-pointer"
               >
                 Back to sign in
               </button>

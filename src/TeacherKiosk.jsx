@@ -185,13 +185,13 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mist text-ink/60">
             <DoorOpenIcon className="h-7 w-7" />
           </div>
-          <h2 className="mt-4 text-xl font-extrabold text-ink">Class room is closed</h2>
+          <h2 className="mt-4 text-xl font-medium text-ink">Class room is closed</h2>
           <p className="mt-2 text-sm text-ink/70">
             Teacher check-in for &ldquo;{currentEvent?.title}&rdquo; is currently closed.
           </p>
           <button
             onClick={() => setExiting(true)}
-            className="mt-6 w-full rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+            className="mt-6 w-full rounded-md bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
           >
             Exit kiosk
           </button>
@@ -213,7 +213,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm rounded-xl bg-white p-6 text-left shadow-xl sm:p-7"
             >
-              <h2 className="text-lg font-extrabold text-ink">Exit teacher kiosk</h2>
+              <h2 className="text-lg font-medium text-ink">Exit teacher kiosk</h2>
               <p className="mt-1 text-xs text-ink/65">
                 Enter Principal password to return to the dashboard.
               </p>
@@ -237,13 +237,13 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                   {showPw ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                 </button>
               </div>
-              {pwError && <p className="mt-2 text-xs font-bold text-red">{pwError}</p>}
+              {pwError && <p className="mt-2 text-xs font-medium text-red">{pwError}</p>}
 
               <div className="mt-5 flex gap-3">
                 <button
                   type="submit"
                   disabled={pwBusy}
-                  className="flex-1 rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+                  className="flex-1 rounded-md bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
                 >
                   {pwBusy ? 'Checking…' : 'Exit'}
                 </button>
@@ -254,7 +254,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                     setPw('')
                     setPwError('')
                   }}
-                  className="flex-1 rounded-md border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+                  className="flex-1 rounded-md border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -273,17 +273,17 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
           <Brand />
           <div className="hidden h-5 w-px bg-line sm:block" />
           <div className="hidden sm:flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-2.5 py-0.5 text-xs font-bold text-ok">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-2.5 py-0.5 text-xs font-medium text-ok">
               <span className="h-2 w-2 rounded-full bg-ok animate-pulse" />
               Teacher Kiosk Open
             </span>
-            <span className="text-xs font-bold text-ink">{currentEvent?.title}</span>
+            <span className="text-xs font-medium text-ink">{currentEvent?.title}</span>
             <span className="text-xs text-ink/55">{dateLabel}</span>
           </div>
         </div>
         <button
           onClick={() => setExiting(true)}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-white px-3 text-xs font-bold text-ink hover:bg-mist cursor-pointer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-line bg-white px-3 text-xs font-medium text-ink hover:bg-mist cursor-pointer"
         >
           <SignOutIcon className="h-3.5 w-3.5" />
           Exit kiosk
@@ -292,11 +292,11 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
 
       <div className="flex items-center justify-between border-b border-line bg-white/80 px-4 py-2 text-xs sm:hidden">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-2 py-0.5 font-bold text-ok">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-2 py-0.5 font-medium text-ok">
             <span className="h-1.5 w-1.5 rounded-full bg-ok animate-pulse" />
             Teacher Kiosk
           </span>
-          <span className="font-bold text-ink truncate">{currentEvent?.title}</span>
+          <span className="font-medium text-ink truncate">{currentEvent?.title}</span>
         </div>
         <span className="text-ink/60 shrink-0">{dateLabel}</span>
       </div>
@@ -321,7 +321,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
               <CheckCircleIcon className="h-9 w-9" />
             </div>
 
-            <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            <h2 className="mt-5 text-2xl font-medium tracking-tight text-ink sm:text-3xl">
               {notice.type === 'ok'
                 ? 'Marked present'
                 : notice.type === 'dup'
@@ -329,18 +329,18 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                 : 'Not recorded'}
             </h2>
             <p className="mt-2 text-base font-medium text-ink/80 sm:text-lg">{notice.text}</p>
-            <p className="mt-8 text-xs font-semibold text-ink/50">
+            <p className="mt-8 text-xs font-medium text-ink/50">
               Tap anywhere or wait a moment for the next teacher…
             </p>
           </div>
         ) : (
           <div className="rounded-xl border border-line bg-white p-6 shadow-sm sm:p-8">
-            <h1 className="text-center text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            <h1 className="text-center text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               Teacher Check-In
             </h1>
             <p className="mt-2 text-center text-sm text-ink/70 sm:text-base">
               Type your name below for{' '}
-              <span className="font-bold text-ink">{currentEvent?.title}</span>.
+              <span className="font-medium text-ink">{currentEvent?.title}</span>.
             </p>
 
             <div className="relative mt-6">
@@ -353,7 +353,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Start typing your name…"
                 aria-label="Search for your teacher name"
-                className="min-h-[56px] w-full rounded-lg border-2 border-brand/30 bg-mist/40 pl-12 pr-4 text-lg font-bold text-ink placeholder:font-normal placeholder:text-ink/40 focus:border-brand focus:bg-white sm:text-xl"
+                className="min-h-[56px] w-full rounded-lg border-2 border-brand/30 bg-mist/40 pl-12 pr-4 text-lg font-medium text-ink placeholder:font-normal placeholder:text-ink/40 focus:border-brand focus:bg-white sm:text-xl"
               />
             </div>
 
@@ -378,14 +378,14 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                           className="flex min-h-[60px] w-full items-center justify-between gap-3 bg-white px-4 py-3.5 text-left transition-colors hover:bg-mist active:bg-brand/10 cursor-pointer"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-lg font-extrabold text-ink">
+                            <p className="truncate text-lg font-medium text-ink">
                               {t.full_name}
                             </p>
                             <p className="text-xs font-medium text-ink/55 capitalize">
                               {t.role}
                             </p>
                           </div>
-                          <span className="shrink-0 rounded-md bg-brand px-4 py-2 text-xs font-extrabold text-white">
+                          <span className="shrink-0 rounded-md bg-brand px-4 py-2 text-xs font-medium text-white">
                             Tap to select
                           </span>
                         </button>
@@ -410,10 +410,10 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-xl bg-white p-6 text-center shadow-xl sm:p-8"
           >
-            <p className="text-xs font-extrabold uppercase tracking-widest text-brand">
+            <p className="text-xs font-medium uppercase tracking-widest text-brand">
               Confirm your name
             </p>
-            <h2 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-medium text-ink sm:text-3xl">
               {confirmTeacher.full_name}
             </h2>
             <p className="mt-1.5 text-sm text-ink/65 capitalize">
@@ -426,7 +426,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
               <button
                 onClick={() => mark(confirmTeacher)}
                 disabled={marking}
-                className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 text-base font-extrabold text-white hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 text-base font-medium text-white hover:bg-brand-dark active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
                 <CheckIcon className="h-5 w-5" />
                 {marking ? 'Recording…' : 'Yes, mark me present'}
@@ -434,7 +434,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
               <button
                 onClick={() => setConfirmTeacher(null)}
                 disabled={marking}
-                className="min-h-[46px] w-full rounded-lg border border-line bg-white text-sm font-bold text-ink hover:bg-mist cursor-pointer"
+                className="min-h-[46px] w-full rounded-lg border border-line bg-white text-sm font-medium text-ink hover:bg-mist cursor-pointer"
               >
                 No, go back
               </button>
@@ -459,7 +459,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl sm:p-7"
           >
-            <h2 className="text-lg font-extrabold text-ink">Exit teacher kiosk</h2>
+            <h2 className="text-lg font-medium text-ink">Exit teacher kiosk</h2>
             <p className="mt-1 text-xs text-ink/65">
               Enter Principal password to return to the dashboard.
             </p>
@@ -483,13 +483,13 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                 {showPw ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
               </button>
             </div>
-            {pwError && <p className="mt-2 text-xs font-bold text-red">{pwError}</p>}
+            {pwError && <p className="mt-2 text-xs font-medium text-red">{pwError}</p>}
 
             <div className="mt-5 flex gap-3">
               <button
                 type="submit"
                 disabled={pwBusy}
-                className="flex-1 rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+                className="flex-1 rounded-md bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
               >
                 {pwBusy ? 'Checking…' : 'Exit'}
               </button>
@@ -500,7 +500,7 @@ export default function TeacherKiosk({ event, profile, email, onExit }) {
                   setPw('')
                   setPwError('')
                 }}
-                className="flex-1 rounded-md border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+                className="flex-1 rounded-md border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>

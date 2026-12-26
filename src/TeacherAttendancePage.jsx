@@ -169,7 +169,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
         <button
           type="button"
           onClick={selectedEvent ? () => setSelectedEventId(null) : onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>{selectedEvent ? 'Back to Class Sessions' : 'Back to Dashboard'}</span>
@@ -179,7 +179,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist cursor-pointer"
           >
             <DownloadIcon className="h-4 w-4" />
             <span>Export CSV</span>
@@ -188,8 +188,8 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
       </div>
 
       {tableMissing && (
-        <div className="rounded-xl border border-sun bg-sun/15 p-4 text-xs font-semibold text-ink">
-          <p className="text-sm font-extrabold">Database setup required:</p>
+        <div className="rounded-xl border border-sun bg-sun/15 p-4 text-xs font-medium text-ink">
+          <p className="text-sm font-medium">Database setup required:</p>
           <p className="mt-1 text-ink/80">
             Please run <code>supabase/migrations/13_teacher_attendance.sql</code> in your Supabase SQL Editor to enable Teacher Attendance.
           </p>
@@ -202,21 +202,21 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
           <section className="rounded-2xl border border-line bg-white p-5 sm:p-7 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-black text-ink sm:text-3xl">
+                <h1 className="text-2xl font-semibold text-ink sm:text-3xl">
                   {selectedEvent.title}
                 </h1>
                 {selectedEvent.status === 'open' ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-medium text-emerald-700">
                     <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
                     Room Open
                   </span>
                 ) : (
-                  <span className="rounded-full bg-mist px-3 py-1 text-xs font-bold text-ink/60">
+                  <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-ink/60">
                     {selectedEvent.status === 'closed' ? 'Closed' : 'Scheduled'}
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-ink/60">
+              <p className="mt-1 text-xs sm:text-sm tabular-nums text-ink/60">
                 {formatLagosDate(selectedEvent.event_date)} · {sessionRecords.length} of {teachers.length} teachers present
               </p>
             </div>
@@ -225,7 +225,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
               <button
                 type="button"
                 onClick={() => onOpenTeacherKiosk(selectedEvent)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-xs hover:bg-brand-dark cursor-pointer transition-all active:scale-95"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-xs sm:text-sm font-medium text-white shadow-xs hover:bg-brand-dark cursor-pointer transition-all active:scale-95"
               >
                 <DoorOpenIcon className="h-4 w-4" />
                 <span>Open Teacher Kiosk</span>
@@ -238,7 +238,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
               <button
                 type="button"
                 onClick={() => setDetailTab('present')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors cursor-pointer ${
                   detailTab === 'present' ? 'bg-white text-ink shadow-2xs' : 'text-ink/60 hover:text-ink'
                 }`}
               >
@@ -247,7 +247,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
               <button
                 type="button"
                 onClick={() => setDetailTab('absent')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors cursor-pointer ${
                   detailTab === 'absent' ? 'bg-white text-ink shadow-2xs' : 'text-ink/60 hover:text-ink'
                 }`}
               >
@@ -267,13 +267,13 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                     return (
                       <div key={rec.id} className="flex items-center justify-between gap-3 p-3.5 bg-white">
                         <div>
-                          <p className="font-bold text-ink text-sm">{t?.full_name || 'Teacher'}</p>
+                          <p className="font-medium text-ink text-sm">{t?.full_name || 'Teacher'}</p>
                           <p className="text-xs text-ink/55 capitalize">
                             {t?.role || 'teacher'} · Checked in at {formatTime(rec.created_at)}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
                             <CheckCircleIcon className="h-3.5 w-3.5" />
                             Present
                           </span>
@@ -281,7 +281,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                             <button
                               type="button"
                               onClick={() => setUndoTarget({ ...rec, teacherName: t?.full_name })}
-                              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
                             >
                               <UndoIcon className="h-3 w-3" />
                               Undo
@@ -302,10 +302,10 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 {absentTeachers.map((t) => (
                   <div key={t.id} className="flex items-center justify-between gap-3 p-3.5 bg-white">
                     <div>
-                      <p className="font-bold text-ink text-sm">{t.full_name}</p>
+                      <p className="font-medium text-ink text-sm">{t.full_name}</p>
                       <p className="text-xs text-ink/55 capitalize">{t.role}</p>
                     </div>
-                    <span className="rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+                    <span className="rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[11px] font-medium text-rose-700">
                       Absent
                     </span>
                   </div>
@@ -323,7 +323,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 <GraduationCapIcon className="h-5 w-5" />
               </span>
               <div>
-                <h1 className="text-xl font-black tracking-tight text-ink sm:text-2xl">
+                <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                   Teacher Attendance
                 </h1>
                 <p className="text-xs sm:text-sm text-ink/60">
@@ -337,7 +337,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 <button
                   type="button"
                   onClick={() => setActiveTab('sessions')}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors cursor-pointer ${
                     activeTab === 'sessions' ? 'bg-brand text-white shadow-2xs' : 'text-ink/65 hover:text-ink'
                   }`}
                 >
@@ -346,7 +346,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 <button
                   type="button"
                   onClick={() => setActiveTab('scoreboard')}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-medium tabular-nums transition-colors cursor-pointer ${
                     activeTab === 'scoreboard' ? 'bg-brand text-white shadow-2xs' : 'text-ink/65 hover:text-ink'
                   }`}
                 >
@@ -357,7 +357,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
           </div>
 
           {loading ? (
-            <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm font-semibold text-ink/55">
+            <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm font-medium text-ink/55">
               Loading teacher attendance…
             </div>
           ) : (!isPrincipal || activeTab === 'sessions') ? (
@@ -379,16 +379,16 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-extrabold text-ink text-sm sm:text-base">
+                          <span className="font-medium text-ink text-sm sm:text-base">
                             {evt.title}
                           </span>
                           {isOpen ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
                               Open
                             </span>
                           ) : (
-                            <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-bold text-ink/60">
+                            <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-medium text-ink/60">
                               {evt.status === 'closed' ? 'Closed' : 'Scheduled'}
                             </span>
                           )}
@@ -397,7 +397,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                           <CalendarIcon className="h-3.5 w-3.5" />
                           <span>{formatLagosDate(evt.event_date)}</span>
                           <span>·</span>
-                          <span className="font-bold text-brand">
+                          <span className="font-medium tabular-nums text-brand">
                             {count} / {teachers.length} teachers present
                           </span>
                         </p>
@@ -411,13 +411,13 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                               e.stopPropagation()
                               onOpenTeacherKiosk(evt)
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-dark cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-dark cursor-pointer transition-colors"
                           >
                             <DoorOpenIcon className="h-3.5 w-3.5" />
                             <span>Open Teacher Kiosk</span>
                           </button>
                         )}
-                        <span className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-2 text-xs font-bold text-ink/70">
+                        <span className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-2 text-xs font-medium text-ink/70">
                           <span>View</span>
                           <ChevronRightIcon className="h-3.5 w-3.5" />
                         </span>
@@ -432,7 +432,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
             <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-line bg-mist/60 text-xs font-extrabold text-ink/60">
+                  <thead className="border-b border-line bg-mist/60 text-xs font-medium text-ink/60">
                     <tr>
                       <th className="px-5 py-3.5">Teacher Name</th>
                       <th className="px-4 py-3.5">Role</th>
@@ -451,8 +451,8 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
 
                       return (
                         <tr key={t.id} className="hover:bg-mist/30">
-                          <td className="px-5 py-3.5 font-extrabold text-ink">{t.full_name}</td>
-                          <td className="px-4 py-3.5 text-xs font-semibold text-ink/60 capitalize">
+                          <td className="px-5 py-3.5 font-medium text-ink">{t.full_name}</td>
+                          <td className="px-4 py-3.5 text-xs font-medium text-ink/60 capitalize">
                             {t.role}
                           </td>
                           <td className="px-4 py-3.5">
@@ -460,7 +460,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                               <span className="text-xs italic text-ink/40">No sessions held yet</span>
                             ) : (
                               <div className="w-44 space-y-1">
-                                <div className="flex items-center justify-between text-xs font-bold">
+                                <div className="flex items-center justify-between text-xs font-medium tabular-nums">
                                   <span className="text-ink">
                                     {attended}/{total} {total === 1 ? 'class' : 'classes'}
                                   </span>
@@ -503,7 +503,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 <UndoIcon className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-ink">Undo Teacher Check-In</h3>
+                <h3 className="text-lg font-medium text-ink">Undo Teacher Check-In</h3>
                 <p className="text-xs text-ink/60">Confirm before removing this check-in record.</p>
               </div>
             </div>
@@ -518,7 +518,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 type="button"
                 disabled={undoing}
                 onClick={() => setUndoTarget(null)}
-                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>
@@ -526,7 +526,7 @@ export default function TeacherAttendancePage({ profile, onBack, onOpenTeacherKi
                 type="button"
                 disabled={undoing}
                 onClick={() => handleUndoRecord(undoTarget)}
-                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
               >
                 {undoing ? 'Removing…' : 'Yes, Undo Check-In'}
               </button>

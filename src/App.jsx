@@ -160,7 +160,7 @@ export default function App() {
   if (session === undefined) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-mist text-ink/60">
-        <p className="text-sm font-semibold">Loading…</p>
+        <p className="text-sm font-medium">Loading…</p>
       </div>
     )
   }
@@ -174,7 +174,7 @@ export default function App() {
   if (loadingProfile && !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-mist text-ink/60">
-        <p className="text-sm font-semibold">Loading your profile…</p>
+        <p className="text-sm font-medium">Loading your profile…</p>
       </div>
     )
   }
@@ -184,20 +184,20 @@ export default function App() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-mist p-6 text-center">
         <div className="w-full max-w-sm rounded-xl border border-line bg-white p-6 shadow-sm">
-          <h2 className="text-xl font-extrabold text-ink">Profile not found</h2>
+          <h2 className="text-xl font-medium text-ink">Profile not found</h2>
           <p className="mt-2 text-sm text-ink/70">
             We could not find a profile record for this account.
           </p>
           <div className="mt-6 flex flex-col gap-2">
             <button
               onClick={() => fetchProfile(session.user.id)}
-              className="w-full rounded-md bg-brand py-2.5 text-sm font-bold text-white hover:bg-brand-dark cursor-pointer"
+              className="w-full rounded-md bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-dark cursor-pointer"
             >
               Try again
             </button>
             <button
               onClick={() => supabase.auth.signOut()}
-              className="w-full rounded-md border border-line py-2.5 text-sm font-semibold text-ink/70 hover:bg-mist cursor-pointer"
+              className="w-full rounded-md border border-line py-2.5 text-sm font-medium text-ink/70 hover:bg-mist cursor-pointer"
             >
               Sign out
             </button>

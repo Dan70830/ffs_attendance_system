@@ -621,8 +621,8 @@ export default function Home({
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
       {/* Database Setup Banner (if events table missing) */}
       {tableMissing && (
-        <div className="rounded-xl border border-sun bg-sun/15 p-4 text-xs font-semibold text-ink">
-          <p className="text-sm font-extrabold">Database setup required:</p>
+        <div className="rounded-xl border border-sun bg-sun/15 p-4 text-xs font-medium text-ink">
+          <p className="text-sm font-medium">Database setup required:</p>
           <p className="mt-1 text-ink/80">
             The events table has not been created yet in your Supabase database. Please execute the SQL migrations in your Supabase SQL editor.
           </p>
@@ -634,7 +634,7 @@ export default function Home({
         <button
           type="button"
           onClick={() => setTab('overview')}
-          className={`flex flex-1 min-h-[38px] items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
+          className={`flex flex-1 min-h-[44px] items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer ${
             activeTab === 'overview'
               ? 'bg-brand text-white shadow-xs'
               : 'text-ink/65 hover:text-ink'
@@ -649,7 +649,7 @@ export default function Home({
           <button
             type="button"
             onClick={() => setTab('assigned-group')}
-            className={`flex flex-1 min-h-[38px] items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
+            className={`flex flex-1 min-h-[44px] items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer ${
               activeTab === 'assigned-group'
                 ? 'bg-brand text-white shadow-xs'
                 : 'text-ink/65 hover:text-ink'
@@ -663,7 +663,7 @@ export default function Home({
         <button
           type="button"
           onClick={() => setTab('students')}
-          className={`flex flex-1 min-h-[38px] items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-bold transition-all cursor-pointer ${
+          className={`flex flex-1 min-h-[44px] items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer ${
             activeTab === 'students'
               ? 'bg-brand text-white shadow-xs'
               : 'text-ink/65 hover:text-ink'
@@ -683,14 +683,14 @@ export default function Home({
               <section className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-xl font-black text-ink sm:text-2xl">
+                    <h1 className="text-xl font-semibold text-ink sm:text-2xl">
                       {getLagosGreeting()}, {first}
                     </h1>
-                    <span className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand">
+                    <span className="rounded-md bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
                       {isPrincipal ? 'Principal' : 'Teacher'}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-ink/60">
+                  <p className="mt-1 text-xs text-ink/60">
                     {formatFullHeaderDate()}
                   </p>
                 </div>
@@ -699,7 +699,7 @@ export default function Home({
                   <button
                     type="button"
                     onClick={() => setShowCreateEvent(true)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-brand-dark transition-colors cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-brand-dark transition-colors cursor-pointer"
                   >
                     <PlusIcon className="h-4 w-4" />
                     <span>Create event</span>
@@ -711,7 +711,7 @@ export default function Home({
                       setAddMsg('')
                       setShowAddStudent(true)
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-xs sm:text-sm font-bold text-ink hover:bg-mist transition-colors cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-xs sm:text-sm font-medium text-ink hover:bg-mist transition-colors cursor-pointer"
                   >
                     <UserPlusIcon className="h-4 w-4 text-ink/65" />
                     <span>Add student</span>
@@ -719,114 +719,102 @@ export default function Home({
                 </div>
               </section>
 
-              {/* Today's Sessions (above Statistics) */}
-              <section className="rounded-xl border border-line bg-white p-4 sm:p-5">
-                <div className="flex items-center justify-between border-b border-line pb-3">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-black text-ink">Today&apos;s Sessions</h2>
-                    <span className="text-xs font-bold text-ink/50">({todaysEvents.length})</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCreateEvent(true)}
-                    className="text-xs font-bold text-brand hover:underline cursor-pointer"
-                  >
-                    + New session
-                  </button>
-                </div>
-
-                {todaysEvents.length === 0 ? (
-                  <p className="py-5 text-center text-xs text-ink/55">
-                    No sessions scheduled for today yet.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-line">
-                    {todaysEvents.map((evt) => {
-                      const count = evt.attendance?.length || 0
-                      const isLive = evt.status === 'open'
-                      return (
-                        <div
-                          key={evt.id}
-                          onClick={() => onSelectEvent(evt)}
-                          className="flex cursor-pointer items-center justify-between gap-3 py-3 hover:bg-mist/40 px-2 rounded-lg transition-colors"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-bold text-ink text-sm truncate">{evt.title}</p>
-                            <p className="text-xs text-ink/60">
-                              <span className="font-bold text-brand">{count}</span> marked present
-                            </p>
-                          </div>
-                          <span
-                            className={`rounded-md px-2.5 py-1 text-[11px] font-bold shrink-0 ${
-                              isLive
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-mist text-ink/65'
-                            }`}
-                          >
-                            {isLive ? 'Live' : evt.status === 'closed' ? 'Closed' : 'Scheduled'}
-                          </span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </section>
-
               {/* Compact 4 KPI Summary Cards */}
               <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {isPrincipal ? (
                   <>
                     {/* 1. Total Students */}
-                    <div
+                    <button
+                      type="button"
                       onClick={() => setTab('students')}
-                      className="rounded-xl border border-line bg-white p-3.5 hover:border-brand/40 transition-colors cursor-pointer"
+                      className="flex flex-col justify-between text-left rounded-xl border border-line bg-white p-4 sm:p-5 shadow-2xs hover:border-brand/40 transition-colors cursor-pointer"
                     >
-                      <p className="text-xs font-semibold text-ink/60">Students</p>
-                      <p className="mt-1 text-2xl font-black text-ink">{students.length}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">Active roster</p>
-                    </div>
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
+                          <UsersIcon className="h-5 w-5" />
+                        </span>
+                        <span className="text-xs font-medium text-ink/50">Students</span>
+                      </div>
+                      <div className="mt-4">
+                        <p className="text-2xl font-medium tabular-nums tracking-tight text-ink sm:text-3xl">
+                          {students.length}
+                        </p>
+                        <p className="mt-0.5 text-xs font-medium text-emerald-700 truncate">
+                          Active roster
+                        </p>
+                      </div>
+                    </button>
 
                     {/* 2. Student Groups (with highlighted clickable unassigned count) */}
                     <div
+                      role="button"
+                      tabIndex={0}
                       onClick={onManageGroups}
-                      className="rounded-xl border border-line bg-white p-3.5 hover:border-brand/40 transition-colors cursor-pointer"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          onManageGroups?.()
+                        }
+                      }}
+                      className="flex flex-col justify-between rounded-xl border border-line bg-white p-4 sm:p-5 shadow-2xs hover:border-brand/40 transition-colors cursor-pointer"
                     >
-                      <p className="text-xs font-semibold text-ink/60">Groups</p>
-                      <p className="mt-1 text-2xl font-black text-ink">{groups.length}</p>
-                      {unassignedStudentsCount > 0 ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            setGroupFilter('unassigned')
-                            setTab('students')
-                          }}
-                          className="mt-0.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-800 hover:bg-amber-200 cursor-pointer"
-                        >
-                          {unassignedStudentsCount} unassigned →
-                        </button>
-                      ) : (
-                        <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">All assigned</p>
-                      )}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
+                          <LayersIcon className="h-5 w-5" />
+                        </span>
+                        <span className="text-xs font-medium text-ink/50">Groups</span>
+                      </div>
+                      <div className="mt-4">
+                        <p className="text-2xl font-medium tabular-nums tracking-tight text-ink sm:text-3xl">
+                          {groups.length}
+                        </p>
+                        {unassignedStudentsCount > 0 ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setGroupFilter('unassigned')
+                              setTab('students')
+                            }}
+                            className="mt-0.5 inline-flex min-h-[28px] items-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium tabular-nums text-amber-800 hover:bg-amber-200 cursor-pointer"
+                          >
+                            {unassignedStudentsCount} unassigned →
+                          </button>
+                        ) : (
+                          <p className="mt-0.5 text-xs font-medium text-emerald-700 truncate">
+                            All assigned
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     {/* 3. Teachers */}
-                    <div
+                    <button
+                      type="button"
                       onClick={onManageTeachers}
-                      className="rounded-xl border border-line bg-white p-3.5 hover:border-brand/40 transition-colors cursor-pointer"
+                      className="flex flex-col justify-between text-left rounded-xl border border-line bg-white p-4 sm:p-5 shadow-2xs hover:border-brand/40 transition-colors cursor-pointer"
                     >
-                      <p className="text-xs font-semibold text-ink/60">Teachers</p>
-                      <p className="mt-1 text-2xl font-black text-ink">{approvedTeachersCount || 1}</p>
-                      <p
-                        className={`mt-0.5 text-[11px] font-semibold truncate ${
-                          pendingTeachersCount > 0 ? 'text-amber-700' : 'text-emerald-700'
-                        }`}
-                      >
-                        {pendingTeachersCount > 0
-                          ? `${pendingTeachersCount} pending approval`
-                          : 'All approved'}
-                      </p>
-                    </div>
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
+                          <GraduationCapIcon className="h-5 w-5" />
+                        </span>
+                        <span className="text-xs font-medium text-ink/50">Teachers</span>
+                      </div>
+                      <div className="mt-4">
+                        <p className="text-2xl font-medium tabular-nums tracking-tight text-ink sm:text-3xl">
+                          {approvedTeachersCount || 1}
+                        </p>
+                        <p
+                          className={`mt-0.5 text-xs font-medium tabular-nums truncate ${
+                            pendingTeachersCount > 0 ? 'text-amber-700' : 'text-emerald-700'
+                          }`}
+                        >
+                          {pendingTeachersCount > 0
+                            ? `${pendingTeachersCount} pending approval`
+                            : 'All approved'}
+                        </p>
+                      </div>
+                    </button>
                   </>
                 ) : (
                   <>
@@ -839,13 +827,13 @@ export default function Home({
                         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
                           <UsersIcon className="h-5 w-5" />
                         </span>
-                        <span className="text-xs font-bold text-ink/50">My Students</span>
+                        <span className="text-xs font-medium text-ink/50">My Students</span>
                       </div>
                       <div className="mt-4">
-                        <p className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                        <p className="text-2xl font-medium tabular-nums tracking-tight text-ink sm:text-3xl">
                           {myAssignedStudents.length}
                         </p>
-                        <p className="mt-0.5 text-xs font-bold text-emerald-700 truncate">
+                        <p className="mt-0.5 text-xs font-medium text-emerald-700 truncate">
                           {myLeadGroup ? `Assigned to ${myLeadGroup.name}` : 'No group assigned'}
                         </p>
                       </div>
@@ -863,13 +851,13 @@ export default function Home({
                         >
                           <LayersIcon className="h-5 w-5" />
                         </span>
-                        <span className="text-xs font-bold text-ink/50">My Group</span>
+                        <span className="text-xs font-medium text-ink/50">My Group</span>
                       </div>
                       <div className="mt-4">
-                        <p className="text-xl font-black tracking-tight text-ink sm:text-2xl truncate">
+                        <p className="text-xl font-medium tracking-tight text-ink sm:text-2xl truncate">
                           {myLeadGroup ? myLeadGroup.name : 'None'}
                         </p>
-                        <p className="mt-0.5 text-xs font-semibold text-ink/60 truncate">
+                        <p className="mt-0.5 text-xs font-medium text-ink/60 truncate">
                           {myLeadGroup ? 'You are Group Head' : 'Not assigned'}
                         </p>
                       </div>
@@ -887,13 +875,13 @@ export default function Home({
                         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
                           <GraduationCapIcon className="h-5 w-5" />
                         </span>
-                        <span className="text-xs font-bold text-ink/50">School Total</span>
+                        <span className="text-xs font-medium text-ink/50">School Total</span>
                       </div>
                       <div className="mt-4">
-                        <p className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                        <p className="text-2xl font-medium tabular-nums tracking-tight text-ink sm:text-3xl">
                           {students.length}
                         </p>
-                        <p className="mt-0.5 text-xs font-bold text-emerald-700 truncate">
+                        <p className="mt-0.5 text-xs font-medium text-emerald-700 truncate">
                           Active students list
                         </p>
                       </div>
@@ -910,14 +898,14 @@ export default function Home({
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-2xs">
                       <CalendarIcon className="h-5 w-5" />
                     </span>
-                    <span className="text-xs font-bold text-ink/50">Sessions</span>
+                    <span className="text-xs font-medium text-ink/50">Sessions</span>
                   </div>
                   <div className="mt-4">
-                    <p className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+                    <p className="text-2xl font-medium tabular-nums tracking-tight text-ink sm:text-3xl">
                       {todaysEvents.length}
                     </p>
                     <p
-                      className={`mt-0.5 text-xs font-bold truncate ${
+                      className={`mt-0.5 text-xs font-medium truncate ${
                         openRoomToday ? 'text-emerald-700' : 'text-ink/60'
                       }`}
                     >
@@ -934,15 +922,15 @@ export default function Home({
                   <div>
                     <div className="flex items-center justify-between border-b border-line pb-3.5">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-black text-ink">Today&apos;s Sessions</h3>
-                        <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-black text-ink/70">
+                        <h3 className="text-base font-medium text-ink">Today&apos;s Sessions</h3>
+                        <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium tabular-nums text-ink/70">
                           {todaysEvents.length}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowCreateEvent(true)}
-                        className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center px-2 text-xs font-medium text-brand hover:underline cursor-pointer"
                       >
                         + New session
                       </button>
@@ -954,7 +942,7 @@ export default function Home({
                         <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-mist text-ink/40">
                           <BookOpenIcon className="h-5 w-5" />
                         </div>
-                        <p className="text-xs font-bold text-ink/70">
+                        <p className="text-xs font-medium text-ink/70">
                           No sessions scheduled for today yet.
                         </p>
                         <p className="text-[11px] text-ink/50">
@@ -968,43 +956,44 @@ export default function Home({
                           const isLive = evt.status === 'open'
 
                           return (
-                            <div
+                            <button
                               key={evt.id}
+                              type="button"
                               onClick={() => onSelectEvent(evt)}
-                              className="group flex cursor-pointer items-center justify-between gap-3 py-3 transition-colors hover:bg-mist/40 px-2 rounded-xl"
+                              className="group flex w-full text-left cursor-pointer items-center justify-between gap-3 py-3 transition-colors hover:bg-mist/40 px-2 rounded-xl"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                                   <BookOpenIcon className="h-5 w-5" />
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="font-extrabold text-ink text-sm truncate group-hover:text-brand">
+                                  <p className="font-medium text-ink text-sm truncate group-hover:text-brand">
                                     {evt.title}
                                   </p>
                                   <p className="text-[11px] text-ink/60 truncate">
-                                    <span className="font-bold text-brand">{count}</span> marked present · Lagos Time
+                                    <span className="font-medium text-brand">{count}</span> marked present · Lagos Time
                                   </p>
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-2 shrink-0">
                                 {isLive ? (
-                                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
                                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                     Ongoing
                                   </span>
                                 ) : evt.status === 'closed' ? (
-                                  <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-bold text-ink/50">
+                                  <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-medium text-ink/50">
                                     Closed
                                   </span>
                                 ) : (
-                                  <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-bold text-ink/65">
+                                  <span className="rounded-full bg-mist px-2.5 py-0.5 text-[11px] font-medium text-ink/65">
                                     Upcoming
                                   </span>
                                 )}
                                 <ChevronRightIcon className="h-4 w-4 text-ink/30 group-hover:text-brand" />
                               </div>
-                            </div>
+                            </button>
                           )
                         })}
                       </div>
@@ -1015,14 +1004,14 @@ export default function Home({
                     <div className="mt-4 pt-3 border-t border-line/60 flex items-center justify-between bg-emerald-50/60 p-3 rounded-xl border border-emerald-200">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-                        <p className="text-xs font-bold text-emerald-900">
+                        <p className="text-xs font-medium text-emerald-900">
                           {openRoomToday.title} is currently open for attendance
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => onSelectEvent(openRoomToday)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 transition-colors"
                       >
                         <DoorOpenIcon className="h-3.5 w-3.5" />
                         <span>Open kiosk</span>
@@ -1032,18 +1021,18 @@ export default function Home({
                 </section>
 
                 {/* RIGHT: Attendance Overview Card (5 cols on Desktop) */}
-                <section className="rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-2xs lg:col-span-5 flex flex-col justify-between">
+                <section className="rounded-xl border border-line bg-white p-5 shadow-2xs lg:col-span-5 flex flex-col justify-between">
                   <div>
                     {/* Card Header: Title + Dropdown */}
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-base sm:text-lg font-bold text-ink">
+                      <h3 className="text-base sm:text-lg font-medium text-ink">
                         Attendance Overview
                       </h3>
                       <div className="relative">
                         <select
                           value={attendanceTimeframe}
                           onChange={(e) => setAttendanceTimeframe(e.target.value)}
-                          className="appearance-none rounded-xl border border-line/80 bg-white pl-3.5 pr-8 py-1.5 text-xs font-semibold text-ink/75 shadow-2xs hover:border-brand/40 focus:border-brand cursor-pointer"
+                          className="appearance-none rounded-xl border border-line/80 bg-white pl-3.5 pr-8 py-1.5 text-xs font-medium text-ink/75 shadow-2xs hover:border-brand/40 focus:border-brand cursor-pointer"
                         >
                           <option value="this_week">This Week</option>
                           <option value="today">Today</option>
@@ -1084,7 +1073,7 @@ export default function Home({
                         </svg>
                         {/* Center Metric Text */}
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                          <span className="text-2xl font-black text-ink leading-tight">
+                          <span className="text-2xl font-medium text-ink leading-tight">
                             {overviewMetrics.presentPct}%
                           </span>
                           <span className="text-xs font-medium text-slate-400">
@@ -1099,10 +1088,10 @@ export default function Home({
                         <div className="flex items-center justify-between text-xs sm:text-sm">
                           <div className="flex items-center gap-2.5">
                             <span className="h-2.5 w-2.5 rounded-full bg-[#10b981] shrink-0" />
-                            <span className="font-semibold text-ink">Present</span>
+                            <span className="font-medium text-ink">Present</span>
                           </div>
                           <div className="flex items-center gap-3 sm:gap-4 text-right">
-                            <span className="font-bold text-ink min-w-[20px]">{overviewMetrics.presentCount}</span>
+                            <span className="font-medium text-ink min-w-[20px]">{overviewMetrics.presentCount}</span>
                             <span className="font-normal text-slate-400 min-w-[32px]">{overviewMetrics.presentPct}%</span>
                           </div>
                         </div>
@@ -1111,10 +1100,10 @@ export default function Home({
                         <div className="flex items-center justify-between text-xs sm:text-sm">
                           <div className="flex items-center gap-2.5">
                             <span className="h-2.5 w-2.5 rounded-full bg-[#f87171] shrink-0" />
-                            <span className="font-semibold text-ink">Absent</span>
+                            <span className="font-medium text-ink">Absent</span>
                           </div>
                           <div className="flex items-center gap-3 sm:gap-4 text-right">
-                            <span className="font-bold text-ink min-w-[20px]">{overviewMetrics.absentCount}</span>
+                            <span className="font-medium text-ink min-w-[20px]">{overviewMetrics.absentCount}</span>
                             <span className="font-normal text-slate-400 min-w-[32px]">{overviewMetrics.absentPct}%</span>
                           </div>
                         </div>
@@ -1137,7 +1126,7 @@ export default function Home({
                       </span>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base sm:text-lg font-black text-ink">
+                          <h3 className="text-base sm:text-lg font-medium text-ink">
                             My Assigned Group & Students
                           </h3>
                           {myLeadGroup && (
@@ -1160,7 +1149,7 @@ export default function Home({
                             setTab('students')
                             setGroupFilter(myLeadGroup.id)
                           }}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-mist/50 px-3 py-1.5 text-xs font-bold text-ink hover:bg-mist transition-colors cursor-pointer"
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-mist/50 px-3 py-1.5 text-xs font-medium text-ink hover:bg-mist transition-colors cursor-pointer"
                         >
                           <span>Full student directory</span>
                           <ChevronRightIcon className="h-3.5 w-3.5 text-ink/60" />
@@ -1172,7 +1161,7 @@ export default function Home({
                   {myLeadGroup ? (
                     myAssignedStudents.length === 0 ? (
                       <div className="rounded-xl border border-dashed border-line bg-mist/30 p-8 text-center">
-                        <p className="text-sm font-bold text-ink">
+                        <p className="text-sm font-medium text-ink">
                           No students placed in {myLeadGroup.name} yet
                         </p>
                         <p className="mt-1 text-xs text-ink/50 max-w-md mx-auto">
@@ -1198,14 +1187,14 @@ export default function Home({
                               <button
                                 type="button"
                                 onClick={() => setMyStudentsSearch('')}
-                                className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-xs font-bold text-ink/40 hover:text-ink cursor-pointer"
+                                className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-xs font-medium text-ink/40 hover:text-ink cursor-pointer"
                               >
                                 ✕
                               </button>
                             )}
                           </div>
 
-                          <span className="text-xs font-bold text-ink/55">
+                          <span className="text-xs font-medium tabular-nums text-ink/55">
                             Showing {filteredMyAssignedStudents.length} of {myAssignedStudents.length} students
                           </span>
                         </div>
@@ -1214,7 +1203,7 @@ export default function Home({
                         <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
                           <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                              <thead className="border-b border-line bg-mist/60 text-xs font-extrabold text-ink/60">
+                              <thead className="border-b border-line bg-mist/60 text-xs font-medium text-ink/60">
                                 <tr>
                                   <th className="px-4 py-3">Student Name</th>
                                   <th className="px-4 py-3">Matric No.</th>
@@ -1237,16 +1226,16 @@ export default function Home({
                                       onClick={() => onSelectStudent && onSelectStudent(s)}
                                       className="transition-colors hover:bg-mist/40 cursor-pointer"
                                     >
-                                      <td className="px-4 py-3 font-extrabold text-ink">
+                                      <td className="px-4 py-3 font-medium text-ink">
                                         <div className="flex items-center gap-2.5">
-                                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/10 text-xs font-black text-brand shrink-0">
+                                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/10 text-xs font-medium text-brand shrink-0">
                                             {s.full_name ? s.full_name.charAt(0).toUpperCase() : '?'}
                                           </span>
                                           <span>{s.full_name}</span>
                                         </div>
                                       </td>
-                                      <td className="px-4 py-3 text-xs font-semibold text-brand">
-                                        {s.matric_no || <span className="italic text-ink/40">No matric</span>}
+                                      <td className="px-4 py-3 text-xs font-medium tabular-nums text-brand">
+                                        {s.matric_no || <span className="italic font-normal text-ink/40">No matric</span>}
                                       </td>
                                       <td className="px-4 py-3 text-xs text-ink/65">
                                         {s.detail || '-'}
@@ -1261,7 +1250,7 @@ export default function Home({
                                             e.stopPropagation()
                                             if (onSelectStudent) onSelectStudent(s)
                                           }}
-                                          className="inline-flex items-center gap-1 rounded-lg bg-mist/80 px-2.5 py-1 text-xs font-bold text-ink hover:bg-line/40 transition-colors cursor-pointer"
+                                          className="inline-flex items-center gap-1 rounded-lg bg-mist/80 px-2.5 py-1 text-xs font-medium text-ink hover:bg-line/40 transition-colors cursor-pointer"
                                         >
                                           <span>View history</span>
                                           <ChevronRightIcon className="h-3 w-3 text-ink/60" />
@@ -1281,7 +1270,7 @@ export default function Home({
                       <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-mist text-ink/40">
                         <LayersIcon className="h-5 w-5" />
                       </div>
-                      <p className="text-sm font-bold text-ink">No group assigned yet</p>
+                      <p className="text-sm font-medium text-ink">No group assigned yet</p>
                       <p className="text-xs text-ink/50 max-w-md mx-auto">
                         The principal has not assigned you as head of a student group yet. Once assigned, your group roster and student records will appear right here.
                       </p>
@@ -1296,8 +1285,8 @@ export default function Home({
                 <section className="rounded-xl border border-line bg-white p-5 shadow-2xs lg:col-span-7">
                   <div className="flex items-center justify-between border-b border-line pb-3.5">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-black text-ink">Recent Events</h3>
-                      <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-black text-ink/70">
+                      <h3 className="text-base font-medium text-ink">Recent Events</h3>
+                      <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-ink/70">
                         {pastEvents.length}
                       </span>
                     </div>
@@ -1305,7 +1294,7 @@ export default function Home({
                       <button
                         type="button"
                         onClick={onOpenAttendance || onOpenDashboard}
-                        className="text-xs font-bold text-brand hover:underline cursor-pointer"
+                        className="text-xs font-medium text-brand hover:underline cursor-pointer"
                       >
                         View all →
                       </button>
@@ -1332,7 +1321,7 @@ export default function Home({
                                 <CalendarIcon className="h-4 w-4" />
                               </span>
                               <div className="min-w-0">
-                                <p className="font-bold text-ink text-sm truncate group-hover:text-brand">
+                                <p className="font-medium text-ink text-sm truncate group-hover:text-brand">
                                   {evt.title}
                                 </p>
                                 <p className="text-[11px] text-ink/60">
@@ -1341,7 +1330,7 @@ export default function Home({
                               </div>
                             </div>
 
-                            <span className="rounded-full bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 shrink-0">
+                            <span className="rounded-full bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 shrink-0">
                               Completed
                             </span>
                           </div>
@@ -1354,7 +1343,7 @@ export default function Home({
                 {/* RIGHT: Quick Actions (5 cols on Desktop) */}
                 <section className="rounded-xl border border-line bg-white p-5 shadow-2xs lg:col-span-5 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-base font-black text-ink border-b border-line pb-3.5">
+                    <h3 className="text-base font-medium text-ink border-b border-line pb-3.5">
                       Quick Actions
                     </h3>
 
@@ -1373,7 +1362,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <UserPlusIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Add Student
                           </span>
                         </button>
@@ -1385,14 +1374,14 @@ export default function Home({
                           className="relative flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-mist/30 p-3 text-center transition-all hover:bg-mist hover:border-brand/30 cursor-pointer group active:scale-95"
                         >
                           {pendingTeachersCount > 0 && (
-                            <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[10px] font-black text-white shadow-xs">
+                            <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[10px] font-medium text-white shadow-xs">
                               {pendingTeachersCount}
                             </span>
                           )}
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <GraduationCapIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Approve Teacher
                           </span>
                         </button>
@@ -1406,7 +1395,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <LayersIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Manage Groups
                           </span>
                         </button>
@@ -1428,7 +1417,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
                             <WhatsAppIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             WhatsApp Msg
                           </span>
                         </button>
@@ -1448,7 +1437,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <UserPlusIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Add Student
                           </span>
                         </button>
@@ -1462,7 +1451,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <CalendarIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Mark Attendance
                           </span>
                         </button>
@@ -1476,7 +1465,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <LayersIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Assigned Group ({myAssignedStudents.length})
                           </span>
                         </button>
@@ -1490,7 +1479,7 @@ export default function Home({
                           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
                             <PlusIcon className="h-5 w-5" />
                           </span>
-                          <span className="text-[11px] font-bold text-ink leading-tight">
+                          <span className="text-[11px] font-medium text-ink leading-tight">
                             Student Groups
                           </span>
                         </button>
@@ -1523,11 +1512,11 @@ export default function Home({
                     </span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-xl sm:text-2xl font-black text-ink">
+                        <h2 className="text-xl sm:text-2xl font-medium text-ink">
                           {myLeadGroup ? myLeadGroup.name : 'Assigned Student Group'}
                         </h2>
                         {myLeadGroup && <GroupBadge group={myLeadGroup} size="sm" />}
-                        <span className="rounded-full bg-brand/10 border border-brand/20 px-2.5 py-0.5 text-xs font-extrabold text-brand">
+                        <span className="rounded-full bg-brand/10 border border-brand/20 px-2.5 py-0.5 text-xs font-medium text-brand">
                           Lead Teacher: {profile?.full_name}
                         </span>
                       </div>
@@ -1548,7 +1537,7 @@ export default function Home({
                         if (myLeadGroup) setSelectedGroupId(myLeadGroup.id)
                         setShowAddStudent(true)
                       }}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-medium text-white shadow-2xs hover:bg-brand-dark transition-all cursor-pointer active:scale-95"
                     >
                       <PlusIcon className="h-4 w-4" />
                       <span>Add student to group</span>
@@ -1559,22 +1548,22 @@ export default function Home({
                 {/* 3 Metric Summary Cards for the Group */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                   <div className="rounded-xl border border-line bg-mist/30 p-4 shadow-2xs">
-                    <span className="text-xs font-bold text-ink/50 uppercase tracking-wide">
+                    <span className="text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Assigned Students
                     </span>
-                    <p className="mt-1 text-2xl font-black text-ink">
+                    <p className="mt-1 text-2xl font-medium tabular-nums text-ink">
                       {myAssignedStudents.length}
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-emerald-700">
+                    <p className="mt-0.5 text-xs font-medium text-emerald-700">
                       Active in your group
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-line bg-mist/30 p-4 shadow-2xs">
-                    <span className="text-xs font-bold text-ink/50 uppercase tracking-wide">
+                    <span className="text-xs font-medium text-ink/50 uppercase tracking-wide">
                       School Attendance Total
                     </span>
-                    <p className="mt-1 text-2xl font-black text-ink">
+                    <p className="mt-1 text-2xl font-medium tabular-nums text-ink">
                       {students.length}
                     </p>
                     <p className="mt-0.5 text-xs text-ink/60">
@@ -1583,13 +1572,13 @@ export default function Home({
                   </div>
 
                   <div className="rounded-xl border border-line bg-mist/30 p-4 shadow-2xs">
-                    <span className="text-xs font-bold text-ink/50 uppercase tracking-wide">
+                    <span className="text-xs font-medium text-ink/50 uppercase tracking-wide">
                       Sessions Held Today
                     </span>
-                    <p className="mt-1 text-2xl font-black text-ink">
+                    <p className="mt-1 text-2xl font-medium tabular-nums text-ink">
                       {todaysEvents.length}
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-brand">
+                    <p className="mt-0.5 text-xs font-medium text-brand">
                       {openRoomToday ? '● 1 session live' : 'All sessions closed'}
                     </p>
                   </div>
@@ -1602,7 +1591,7 @@ export default function Home({
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-mist text-ink/40">
                         <UsersIcon className="h-6 w-6" />
                       </div>
-                      <h3 className="text-base font-extrabold text-ink">
+                      <h3 className="text-base font-medium text-ink">
                         No students assigned to {myLeadGroup.name} yet
                       </h3>
                       <p className="text-xs text-ink/55 max-w-md mx-auto">
@@ -1627,14 +1616,14 @@ export default function Home({
                             <button
                               type="button"
                               onClick={() => setMyStudentsSearch('')}
-                              className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-bold text-ink/40 hover:text-ink cursor-pointer"
+                              className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-medium text-ink/40 hover:text-ink cursor-pointer"
                             >
                               ✕
                             </button>
                           )}
                         </div>
 
-                        <span className="text-xs font-bold text-ink/55">
+                        <span className="text-xs font-medium text-ink/55">
                           Showing {filteredMyAssignedStudents.length} of {myAssignedStudents.length} students
                         </span>
                       </div>
@@ -1643,7 +1632,7 @@ export default function Home({
                       <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-sm">
-                            <thead className="border-b border-line bg-mist/60 text-xs font-extrabold text-ink/60">
+                            <thead className="border-b border-line bg-mist/60 text-xs font-medium text-ink/60">
                               <tr>
                                 <th className="px-5 py-3.5">Student Name</th>
                                 <th className="px-4 py-3.5">Attendance Score</th>
@@ -1681,7 +1670,7 @@ export default function Home({
                                     onClick={() => onSelectStudent && onSelectStudent(s)}
                                     className="transition-colors hover:bg-mist/40 cursor-pointer"
                                   >
-                                    <td className="px-5 py-3.5 font-extrabold text-ink">
+                                    <td className="px-5 py-3.5 font-medium text-ink">
                                       <div className="flex items-center gap-3">
                                         <StudentAvatar
                                           name={s.full_name}
@@ -1697,7 +1686,7 @@ export default function Home({
                                         <span className="text-xs italic text-ink/40">No sessions yet</span>
                                       ) : (
                                         <div className="w-36 space-y-1">
-                                          <div className="flex items-center justify-between text-xs font-bold">
+                                          <div className="flex items-center justify-between text-xs font-medium tabular-nums">
                                             <span className="text-ink">
                                               {score.attended}/{score.total} {score.total === 1 ? 'class' : 'classes'}
                                             </span>
@@ -1712,8 +1701,8 @@ export default function Home({
                                         </div>
                                       )}
                                     </td>
-                                    <td className="px-4 py-3.5 text-xs font-semibold text-brand">
-                                      {s.matric_no || <span className="italic text-ink/40">No matric</span>}
+                                    <td className="px-4 py-3.5 text-xs font-medium tabular-nums text-brand">
+                                      {s.matric_no || <span className="italic font-normal text-ink/40">No matric</span>}
                                     </td>
                                     <td className="px-4 py-3.5 text-xs text-ink/65">
                                       {s.detail || '-'}
@@ -1730,7 +1719,7 @@ export default function Home({
                                             rel="noopener noreferrer"
                                             onClick={(e) => e.stopPropagation()}
                                             title={`Message ${s.full_name} on WhatsApp`}
-                                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+                                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors"
                                           >
                                             <WhatsAppIcon className="h-3.5 w-3.5" />
                                             <span>WhatsApp</span>
@@ -1742,7 +1731,7 @@ export default function Home({
                                             e.stopPropagation()
                                             if (onSelectStudent) onSelectStudent(s)
                                           }}
-                                          className="inline-flex items-center gap-1 rounded-lg bg-mist/80 px-3 py-1.5 text-xs font-bold text-ink hover:bg-line/40 transition-colors cursor-pointer"
+                                          className="inline-flex items-center gap-1 rounded-lg bg-mist/80 px-3 py-1.5 text-xs font-medium text-ink hover:bg-line/40 transition-colors cursor-pointer"
                                         >
                                           <span>View missed</span>
                                           <ChevronRightIcon className="h-3.5 w-3.5 text-ink/60" />
@@ -1764,7 +1753,7 @@ export default function Home({
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-mist text-ink/40">
                       <LayersIcon className="h-6 w-6" />
                     </div>
-                    <h3 className="text-base font-extrabold text-ink">No group assigned yet</h3>
+                    <h3 className="text-base font-medium text-ink">No group assigned yet</h3>
                     <p className="text-xs text-ink/55 max-w-md mx-auto">
                       The principal has not assigned you as head of a student group yet. Once assigned, your group roster and student records will appear right here.
                     </p>
@@ -1781,8 +1770,8 @@ export default function Home({
             <div className="space-y-4">
               {/* Clean Header & Actions */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-xl font-black text-ink sm:text-2xl">
-                  Students <span className="text-sm font-bold text-ink/50">({students.length})</span>
+                <h1 className="text-xl font-semibold text-ink sm:text-2xl">
+                  Students <span className="text-sm font-medium tabular-nums text-ink/50">({students.length})</span>
                 </h1>
 
                 <div className="flex items-center gap-2">
@@ -1791,7 +1780,7 @@ export default function Home({
                       <button
                         type="button"
                         onClick={() => setShowMoreMenu((prev) => !prev)}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-mist transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink hover:bg-mist transition-colors cursor-pointer"
                       >
                         <span>More</span>
                         <ChevronDownIcon className="h-4 w-4 text-ink/60" />
@@ -1805,7 +1794,7 @@ export default function Home({
                           <label
                             htmlFor="bulk-photo-upload"
                             onClick={() => setShowMoreMenu(false)}
-                            className={`flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-ink hover:bg-mist cursor-pointer ${
+                            className={`flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink hover:bg-mist cursor-pointer ${
                               bulkUploadingPhotos ? 'opacity-50 pointer-events-none' : ''
                             }`}
                           >
@@ -1820,7 +1809,7 @@ export default function Home({
                               setTemplateFeedback('')
                               setShowTemplateModal(true)
                             }}
-                            className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-ink hover:bg-mist cursor-pointer"
+                            className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-ink hover:bg-mist cursor-pointer"
                           >
                             <span>WhatsApp template</span>
                           </button>
@@ -1846,7 +1835,7 @@ export default function Home({
                       setAddMsg('')
                       setShowAddStudent(true)
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-brand-dark transition-colors cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-brand-dark transition-colors cursor-pointer"
                   >
                     <PlusIcon className="h-4 w-4" />
                     <span>Add student</span>
@@ -1856,7 +1845,7 @@ export default function Home({
 
               {bulkPhotoStatus && (
                 <div className="rounded-lg border border-brand/25 bg-brand/5 p-3 text-xs">
-                  <div className="flex items-center justify-between gap-2 font-bold text-ink">
+                  <div className="flex items-center justify-between gap-2 font-medium text-ink">
                     <span>
                       {bulkUploadingPhotos
                         ? `Optimizing & uploading photos (${bulkPhotoStatus.done} / ${bulkPhotoStatus.total})…`
@@ -1898,7 +1887,7 @@ export default function Home({
                       type="button"
                       onClick={() => setStudentSearch('')}
                       aria-label="Clear search"
-                      className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center text-xs font-bold text-ink/45 hover:text-ink cursor-pointer"
+                      className="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center text-xs font-medium text-ink/45 hover:text-ink cursor-pointer"
                     >
                       ✕
                     </button>
@@ -1938,7 +1927,7 @@ export default function Home({
                         key={f.id}
                         type="button"
                         onClick={() => setGroupFilter(f.id)}
-                        className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                        className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums transition-colors shrink-0 cursor-pointer ${
                           isActive
                             ? 'bg-brand text-white'
                             : 'bg-white border border-line text-ink/70 hover:bg-mist'
@@ -1983,13 +1972,13 @@ export default function Home({
                               size="sm"
                             />
                             <div className="min-w-0 flex-1 space-y-1">
-                              <p className="font-bold text-ink text-sm leading-snug break-words">
+                              <p className="font-medium text-ink text-sm leading-snug break-words">
                                 {s.full_name}
                               </p>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {s.student_groups && <GroupBadge group={s.student_groups} size="xs" />}
                                 {s.matric_no && (
-                                  <span className="text-xs font-semibold text-brand">
+                                  <span className="text-xs font-medium tabular-nums text-brand">
                                     {s.matric_no}
                                   </span>
                                 )}
@@ -2017,7 +2006,7 @@ export default function Home({
                   {/* TABLET & DESKTOP TABLE (>= 768px): Name, Matric number, Group, WhatsApp */}
                   <div className="hidden md:block overflow-x-auto border border-line rounded-xl bg-white">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-line bg-mist/50 text-xs font-bold uppercase tracking-wider text-ink/60">
+                      <thead className="border-b border-line bg-mist/50 text-xs font-medium uppercase tracking-wider text-ink/60">
                         <tr>
                           <th className="px-4 py-3">Name</th>
                           <th className="px-4 py-3">Matric number</th>
@@ -2045,12 +2034,12 @@ export default function Home({
                                     photoUrl={photoUrlMap.get(s.photo_path)}
                                     size="sm"
                                   />
-                                  <span className="font-bold text-ink leading-snug break-words">
+                                  <span className="font-medium text-ink leading-snug break-words">
                                     {s.full_name}
                                   </span>
                                 </div>
                               </td>
-                              <td className="px-4 py-3 text-xs font-semibold text-brand">
+                              <td className="px-4 py-3 text-xs font-medium tabular-nums text-brand">
                                 {s.matric_no || ''}
                               </td>
                               <td className="px-4 py-3">
@@ -2067,7 +2056,7 @@ export default function Home({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex min-h-[44px] items-center justify-end gap-1.5 rounded-lg px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors"
+                                    className="inline-flex min-h-[44px] items-center justify-end gap-1.5 rounded-lg px-3 text-xs font-medium text-emerald-700 hover:bg-emerald-50 transition-colors"
                                   >
                                     <WhatsAppIcon className="h-4 w-4" />
                                     <span>{s.phone}</span>
@@ -2105,7 +2094,7 @@ export default function Home({
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2 text-brand">
                 <CalendarIcon className="h-5 w-5" />
-                <h3 className="text-xl font-black text-ink">Create Event</h3>
+                <h3 className="text-xl font-medium text-ink">Create Event</h3>
               </div>
               <button
                 type="button"
@@ -2122,7 +2111,7 @@ export default function Home({
 
             <div className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="new-event-title">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="new-event-title">
                   Event title *
                 </label>
                 <input
@@ -2137,7 +2126,7 @@ export default function Home({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="new-event-date">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="new-event-date">
                   Event date (Lagos date) *
                 </label>
                 <input
@@ -2152,14 +2141,14 @@ export default function Home({
             </div>
 
             {eventError && (
-              <p className="mt-3 text-xs font-bold text-red">{eventError}</p>
+              <p className="mt-3 text-xs font-medium text-red">{eventError}</p>
             )}
 
             <div className="mt-6 flex gap-3">
               <button
                 type="submit"
                 disabled={creatingEvent}
-                className="flex-1 min-h-[44px] rounded-lg bg-brand py-2.5 text-sm font-bold text-white shadow-xs hover:bg-brand-dark transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-lg bg-brand py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-dark transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {creatingEvent ? 'Creating…' : 'Create event'}
               </button>
@@ -2169,7 +2158,7 @@ export default function Home({
                   setShowCreateEvent(false)
                   setEventError('')
                 }}
-                className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -2193,7 +2182,7 @@ export default function Home({
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2 text-brand">
                 <UserPlusIcon className="h-5 w-5" />
-                <h3 className="text-xl font-black text-ink">Add a Student</h3>
+                <h3 className="text-xl font-medium text-ink">Add a Student</h3>
               </div>
               <button
                 type="button"
@@ -2210,7 +2199,7 @@ export default function Home({
 
             <div className="mt-5 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="add-student-name">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="add-student-name">
                   Full name *
                 </label>
                 <input
@@ -2225,7 +2214,7 @@ export default function Home({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="add-student-matric">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="add-student-matric">
                   Matric number <span className="font-normal text-ink/50">(optional)</span>
                 </label>
                 <input
@@ -2238,7 +2227,7 @@ export default function Home({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="add-student-phone">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="add-student-phone">
                   Phone / WhatsApp number <span className="font-normal text-ink/50">(optional)</span>
                 </label>
                 <input
@@ -2252,7 +2241,7 @@ export default function Home({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-ink/80" htmlFor="add-student-detail">
+                <label className="block text-xs font-medium text-ink/80" htmlFor="add-student-detail">
                   Detail <span className="font-normal text-ink/50">(optional)</span>
                 </label>
                 <input
@@ -2266,7 +2255,7 @@ export default function Home({
 
               {groups.length > 0 && (
                 <div>
-                  <label className="block text-xs font-semibold text-ink/80" htmlFor="add-student-group">
+                  <label className="block text-xs font-medium text-ink/80" htmlFor="add-student-group">
                     Student Group <span className="font-normal text-ink/50">(optional)</span>
                   </label>
                   <select
@@ -2286,9 +2275,9 @@ export default function Home({
               )}
             </div>
 
-            {addError && <p className="mt-3 text-xs font-bold text-red">{addError}</p>}
+            {addError && <p className="mt-3 text-xs font-medium text-red">{addError}</p>}
             {addMsg && (
-              <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-ok">
+              <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-ok">
                 <CheckCircleIcon className="h-4 w-4" /> {addMsg}
               </p>
             )}
@@ -2297,7 +2286,7 @@ export default function Home({
               <button
                 type="submit"
                 disabled={savingStudent}
-                className="flex-1 min-h-[44px] rounded-lg bg-brand py-2.5 text-sm font-bold text-white shadow-xs hover:bg-brand-dark transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-lg bg-brand py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-dark transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {savingStudent ? 'Saving student…' : 'Save student'}
               </button>
@@ -2308,7 +2297,7 @@ export default function Home({
                   setAddError('')
                   setAddMsg('')
                 }}
-                className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -2338,14 +2327,14 @@ export default function Home({
                 <TrashIcon className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-ink">Delete Student</h3>
+                <h3 className="text-lg font-medium text-ink">Delete Student</h3>
                 <p className="text-xs text-ink/60">This action cannot be undone.</p>
               </div>
             </div>
 
             <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 text-xs text-rose-900 space-y-1">
               <p>
-                Are you sure you want to permanently remove <strong className="font-bold text-rose-950">{deleteStudentTarget.full_name}</strong>
+                Are you sure you want to permanently remove <strong className="font-medium text-rose-950">{deleteStudentTarget.full_name}</strong>
                 {deleteStudentTarget.matric_no ? ` (${deleteStudentTarget.matric_no})` : ''}?
               </p>
               <p className="text-[11px] text-rose-800/80">
@@ -2358,7 +2347,7 @@ export default function Home({
                 type="button"
                 disabled={deletingStudent}
                 onClick={() => setDeleteStudentTarget(null)}
-                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 min-h-[42px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -2366,7 +2355,7 @@ export default function Home({
                 type="button"
                 disabled={deletingStudent}
                 onClick={() => handleDeleteStudent(deleteStudentTarget)}
-                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-lg bg-rose-600 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-rose-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {deletingStudent ? 'Deleting…' : 'Yes, Delete Student'}
               </button>
@@ -2393,7 +2382,7 @@ export default function Home({
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2 text-emerald-700">
                 <WhatsAppIcon className="h-5 w-5" />
-                <h3 className="text-lg font-black text-ink">WhatsApp Message Template</h3>
+                <h3 className="text-lg font-medium text-ink">WhatsApp Message Template</h3>
               </div>
               <button
                 type="button"
@@ -2411,7 +2400,7 @@ export default function Home({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-ink/80" htmlFor="wa-template-input">
+                <label className="text-xs font-medium text-ink/80" htmlFor="wa-template-input">
                   Default Message (Optional)
                 </label>
                 <button
@@ -2423,7 +2412,7 @@ export default function Home({
                         : `${prev}${prev && !prev.endsWith(' ') ? ' ' : ''}{{first_name}}`
                     )
                   }
-                  className="rounded-md bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand hover:bg-brand/15 cursor-pointer"
+                  className="rounded-md bg-brand/10 px-2.5 py-1 text-[11px] font-medium text-brand hover:bg-brand/15 cursor-pointer"
                 >
                   + Insert {'{{first_name}}'}
                 </button>
@@ -2440,7 +2429,7 @@ export default function Home({
 
             {/* Live Preview */}
             <div className="rounded-xl border border-line bg-mist/40 p-3.5 space-y-1">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-ink/50">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-ink/50">
                 Live Preview (e.g. Rachael)
               </p>
               <p className="text-xs font-medium text-ink/85 whitespace-pre-wrap">
@@ -2450,9 +2439,9 @@ export default function Home({
               </p>
             </div>
 
-            {templateError && <p className="text-xs font-bold text-rose-600">{templateError}</p>}
+            {templateError && <p className="text-xs font-medium text-rose-600">{templateError}</p>}
             {templateFeedback && (
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
                 <CheckCircleIcon className="h-4 w-4" />
                 <span>{templateFeedback}</span>
               </p>
@@ -2462,7 +2451,7 @@ export default function Home({
               <button
                 type="submit"
                 disabled={savingTemplate}
-                className="flex-1 min-h-[42px] rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[42px] rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer"
               >
                 {savingTemplate ? 'Saving…' : 'Save Template'}
               </button>
@@ -2471,7 +2460,7 @@ export default function Home({
                   type="button"
                   disabled={savingTemplate}
                   onClick={() => setTemplateDraft('')}
-                  className="min-h-[42px] rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                  className="min-h-[42px] rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 hover:bg-rose-100 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -2480,7 +2469,7 @@ export default function Home({
                 type="button"
                 disabled={savingTemplate}
                 onClick={() => setShowTemplateModal(false)}
-                className="min-h-[42px] rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-mist cursor-pointer"
+                className="min-h-[42px] rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink hover:bg-mist cursor-pointer"
               >
                 Cancel
               </button>

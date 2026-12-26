@@ -42,7 +42,7 @@ export default function StudentAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`${sizeCls} inline-flex shrink-0 items-center justify-center rounded-full bg-brand/10 font-black text-brand border border-brand/15 ${className}`}
+      className={`${sizeCls} inline-flex shrink-0 items-center justify-center rounded-full bg-brand/10 font-medium text-brand border border-brand/15 ${className}`}
     >
       {getInitials(name)}
     </span>

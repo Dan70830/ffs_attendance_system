@@ -122,7 +122,7 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink shadow-2xs hover:bg-mist transition-colors cursor-pointer active:scale-95"
         >
           <ArrowLeftIcon className="h-4 w-4 text-ink/60" />
           <span>Back to Dashboard</span>
@@ -132,7 +132,7 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
       <div className="space-y-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold sm:text-3xl">Manage teachers</h1>
+            <h1 className="text-2xl font-semibold sm:text-3xl">Manage teachers</h1>
             <p className="mt-1 text-sm text-ink/70 sm:text-base">
               Approve or disapprove accounts and manage teacher permissions.
             </p>
@@ -140,7 +140,7 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
         </div>
 
         {feedback && (
-          <div className="mt-4 rounded-lg border border-line bg-white p-4 text-sm font-bold text-brand shadow-sm">
+          <div className="mt-4 rounded-lg border border-line bg-white p-4 text-sm font-medium text-brand shadow-sm">
             {feedback}
           </div>
         )}
@@ -153,8 +153,8 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
             <section className="rounded-xl border border-line bg-white p-5 shadow-xs sm:p-7">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-lg font-bold text-ink sm:text-xl">Waiting for approval</h2>
-                  <span className="rounded-full bg-sun/20 px-2.5 py-0.5 text-xs font-bold text-ink">
+                  <h2 className="text-lg font-medium text-ink sm:text-xl">Waiting for approval</h2>
+                  <span className="rounded-full bg-sun/20 px-2.5 py-0.5 text-xs font-medium text-ink">
                     {waitingList.length}
                   </span>
                 </div>
@@ -177,11 +177,11 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
                         className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="space-y-0.5">
-                          <p className="font-bold text-ink text-base sm:text-lg">
+                          <p className="font-medium text-ink text-base sm:text-lg">
                             {displayName}
                           </p>
                           {displayEmail && (
-                            <p className="text-sm font-medium text-ink/70">
+                            <p className="text-sm text-ink/70">
                               {displayEmail}
                             </p>
                           )}
@@ -194,14 +194,14 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
                           <button
                             onClick={() => handleApprove(t)}
                             disabled={actionBusy}
-                            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark transition-colors disabled:opacity-50 cursor-pointer"
+                            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dark transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             <CheckCircleIcon className="h-4 w-4" /> Approve
                           </button>
                           <button
                             onClick={() => setConfirmModal({ type: 'pending', teacher: t })}
                             disabled={actionBusy}
-                            className="min-h-[38px] rounded-lg border border-red/30 px-3 py-2 text-sm font-semibold text-red hover:bg-red/10 transition-colors disabled:opacity-50 cursor-pointer"
+                            className="min-h-[38px] rounded-lg border border-red/30 px-3 py-2 text-sm font-medium text-red hover:bg-red/10 transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             Disapprove
                           </button>
@@ -217,8 +217,8 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
             <section className="rounded-xl border border-line bg-white p-5 shadow-xs sm:p-7">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-lg font-bold text-ink sm:text-xl">Active</h2>
-                  <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand">
+                  <h2 className="text-lg font-medium text-ink sm:text-xl">Active</h2>
+                  <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-medium tabular-nums text-brand">
                     {activeList.length}
                   </span>
                 </div>
@@ -245,25 +245,25 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
                       >
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-ink text-base sm:text-lg">
+                            <span className="font-medium text-ink text-base sm:text-lg">
                               {displayName}
                             </span>
                             {isSelf && (
-                              <span className="text-xs font-semibold text-ink/50">(You)</span>
+                              <span className="text-xs font-medium text-ink/50">(You)</span>
                             )}
                           </div>
                           {displayEmail && (
-                            <p className="text-sm font-medium text-ink/70">
+                            <p className="text-sm text-ink/70">
                               {displayEmail}
                             </p>
                           )}
                           <div className="mt-1 flex items-center gap-2 pt-0.5">
                             {isPrincipal ? (
-                              <span className="inline-flex items-center gap-1 rounded bg-brand/10 px-2 py-0.5 text-xs font-bold text-brand">
+                              <span className="inline-flex items-center gap-1 rounded bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
                                 <ShieldCheckIcon className="h-3.5 w-3.5" /> Principal
                               </span>
                             ) : (
-                              <span className="rounded bg-mist px-2 py-0.5 text-xs font-semibold text-ink/70">
+                              <span className="rounded bg-mist px-2 py-0.5 text-xs font-medium text-ink/70">
                                 Teacher
                               </span>
                             )}
@@ -282,7 +282,7 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
                             <button
                               onClick={() => setConfirmModal({ type: 'active', teacher: t })}
                               disabled={actionBusy}
-                              className="min-h-[38px] rounded-lg border border-red/30 px-3 py-2 text-xs font-semibold text-red hover:bg-red/10 transition-colors disabled:opacity-50 cursor-pointer"
+                              className="min-h-[38px] rounded-lg border border-red/30 px-3 py-2 text-xs font-medium text-red hover:bg-red/10 transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               Disapprove
                             </button>
@@ -302,7 +302,7 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
       {confirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
           <div className="w-full max-w-sm rounded-xl border border-line bg-white p-6 shadow-xl">
-            <h3 className="text-xl font-extrabold text-ink">
+            <h3 className="text-xl font-medium text-ink">
               {confirmModal.type === 'active' ? 'Disapprove teacher?' : 'Disapprove registration?'}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
@@ -330,14 +330,14 @@ export default function ManageTeachers({ profile: currentProfile, onBack }) {
                     : handleDisapprovePending(confirmModal.teacher)
                 }
                 disabled={actionBusy}
-                className="flex-1 min-h-[44px] rounded-lg bg-red py-2.5 text-sm font-bold text-white hover:bg-red/90 transition-colors disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-lg bg-red py-2.5 text-sm font-medium text-white hover:bg-red/90 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {actionBusy ? 'Updating…' : 'Confirm disapprove'}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmModal(null)}
-                className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-semibold text-ink hover:bg-mist transition-colors cursor-pointer"
+                className="flex-1 min-h-[44px] rounded-lg border border-line bg-white py-2.5 text-sm font-medium text-ink hover:bg-mist transition-colors cursor-pointer"
               >
                 Cancel
               </button>
